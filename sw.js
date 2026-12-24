@@ -1,5 +1,5 @@
-const CACHE = 'trip-plan-v8';
-const FILES = ['./', 'index.html', 'seed.js', 'icons.js', 'places.js', 'art.js', 'manifest.webmanifest', 'icon.png', 'leaflet.js', 'leaflet.css'];
+const CACHE = 'trip-plan-v9';
+const FILES = ['./', 'index.html', 'seed.js', 'icons.js', 'places.js', 'art.js', 'photos.js', 'manifest.webmanifest', 'icon.png', 'leaflet.js', 'leaflet.css'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
@@ -22,6 +22,17 @@ self.addEventListener('fetch', e => {
       if (hit) return hit;
       const r = await fetch(e.request);
       if (r.ok) e.waitUntil(c.put(e.request, r.clone()).then(() => c.keys()).then(k => Promise.all(k.slice(0, Math.max(0, k.length - 600)).map(x => c.delete(x)))));
+      return r;
+    }));
+    return;
+  }
+  // Photos stay saved between app updates.
+  if (e.request.url.startsWith(new URL('photos/', self.registration.scope).href)) {
+    e.respondWith(caches.open('trip-photos').then(async c => {
+      const hit = await c.match(e.request.url);
+      if (hit) return hit;
+      const r = await fetch(e.request);
+      if (r.ok) e.waitUntil(c.put(e.request.url, r.clone()));
       return r;
     }));
     return;
