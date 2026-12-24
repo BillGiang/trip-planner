@@ -119,6 +119,11 @@ button.leg{width:calc(100% - 18px);background:none;border-radius:0;text-align:le
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.daypick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .explore{display:grid;grid-template-columns:1fr 1fr;gap:10px}.explore .hero{height:150px;border-radius:16px}.explore .cap{position:absolute;left:0;right:0;bottom:0;padding:26px 10px 9px;background:linear-gradient(transparent,#000b);color:#fff;text-align:left;font-size:14px;font-weight:650;line-height:1.2}
 .costrow{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+/* Rides: a clear break between places */
+button.leg{position:relative;width:100%;margin:34px 0;padding:16px 14px;gap:14px;align-items:center;border:0;border-radius:18px;background:var(--soft);background:color-mix(in srgb,var(--leg) 11%,var(--card));font-size:15px}
+button.leg::before,button.leg::after{content:'';position:absolute;left:50%;height:26px;border-left:4px dotted var(--leg);transform:translateX(-50%)}button.leg::before{bottom:calc(100% + 4px)}button.leg::after{top:calc(100% + 4px)}
+button.leg:first-of-type::before{height:20px}
+.leg .legic{width:52px;height:52px}.leg .legic .ic{width:28px;height:28px}.leg .chips{font-size:16px}.leg .legtxt{margin-top:4px}.leg .go1{margin:0 0 0 auto}
 </style>
 </head>
 <body>
