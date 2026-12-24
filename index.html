@@ -5,15 +5,21 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0f766e">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Trip Plan">
-<title>Trip Plan</title>
+<meta name="apple-mobile-web-app-title" content="Trip Planner">
+<title>Trip Planner</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="stylesheet" href="leaflet.css">
+<script>
+// Set before anything is drawn, so the page never flashes the wrong colors. Follows the phone until you choose.
+const sysDark=matchMedia('(prefers-color-scheme: dark)');
+function theme(){let t=null;try{t=localStorage.getItem('trip-theme')}catch{}return t==='dark'||t==='light'?t:sysDark.matches?'dark':'light'}
+document.documentElement.dataset.theme=theme();
+</script>
 <style>
 :root{--bg:#f6f7f7;--card:#fff;--ink:#16211f;--mute:#61706d;--line:#e3e8e7;--main:#0f766e;--soft:#e4f3f0;--warn:#b42318}
-@media(prefers-color-scheme:dark){:root{--bg:#0f1615;--card:#1a2422;--ink:#ecf3f1;--mute:#9fb0ac;--line:#2c3936;--main:#3db5a8;--soft:#1b3834;--warn:#ff9b8f}}
+:root{color-scheme:light}:root[data-theme=dark]{color-scheme:dark;--bg:#0f1615;--card:#1a2422;--ink:#ecf3f1;--mute:#9fb0ac;--line:#2c3936;--main:#3db5a8;--soft:#1b3834;--warn:#ff9b8f}
 *{box-sizing:border-box}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,sans-serif;padding-bottom:calc(100px + env(safe-area-inset-bottom))}
 button,.btn{font:600 15px system-ui,-apple-system,sans-serif;border:0;background:var(--soft);color:var(--main);border-radius:12px;padding:10px 14px;min-height:44px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
@@ -39,7 +45,7 @@ h2{font-size:20px;margin:10px 4px 10px;letter-spacing:-.2px}h2 small{display:blo
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:12px;overflow-wrap:anywhere}
 .card.done{opacity:.55}.card.done .title{text-decoration:line-through}.card.sel{border-color:#c2410c}
 .leg{display:flex;gap:10px;margin:0 4px 12px 17px;padding:2px 0 2px 16px;border-left:4px dotted var(--leg);font-size:14px;color:var(--mute)}.leg b{color:var(--leg);white-space:nowrap}
-@media(prefers-color-scheme:dark){.leg b{color:var(--ink)}}
+:root[data-theme=dark] .leg b{color:var(--ink)}
 .top{display:flex;gap:12px;align-items:flex-start}.grow{flex:1;min-width:0}
 .time{font-size:14px;font-weight:600;color:var(--main)}.title{font-size:18px;font-weight:650;line-height:1.3}.zh{color:var(--mute)}
 .num{flex:none;width:30px;height:30px;padding:0;min-height:0;border-radius:50%;background:#0f766e;color:#fff;font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center}.num.home{background:#16211f}
@@ -127,22 +133,23 @@ button.leg::before,button.leg::after{content:'';position:absolute;left:50%;heigh
 .steps>h2{display:flex;align-items:center;gap:9px;margin:0 4px 16px}.steps>h2 .ic{margin:0;width:24px;height:24px;color:var(--main)}
 .steps>h2+button.leg{margin-top:0}.steps>h2+button.leg::before,.steps>button.leg:last-child::after{display:none}
 .steps .card{box-shadow:0 2px 8px #16211f14}.steps button.leg{background:var(--card);background:color-mix(in srgb,var(--leg) 9%,var(--card))}
-@media(prefers-color-scheme:dark){.steps{--panel:#070b0a;border-top-color:#3a4a46;box-shadow:0 -10px 26px -4px #000c}}
+:root[data-theme=dark] .steps{--panel:#070b0a;border-top-color:#3a4a46;box-shadow:0 -10px 26px -4px #000c}
 .leg .legic{width:52px;height:52px}.leg .legic .ic{width:28px;height:28px}.leg .chips{font-size:16px}.leg .legtxt{margin-top:4px}.leg .go1{margin:0 0 0 auto}
 .getapp{width:100%;justify-content:flex-start;text-align:left;gap:12px;padding:12px 14px;margin:4px 0 14px;border-radius:16px}.getapp .ic{margin:0;width:26px;height:26px;flex:none}.getapp small{display:block;font-weight:400}
 #install ol{list-style:none;padding:0;margin:0}#install li{display:flex;gap:14px;align-items:center;padding:11px 0}#install li .ic{margin:0;width:30px;height:30px;color:var(--main);flex:none}
+.hbtns{display:flex;gap:8px;flex:none}#themeBtn{width:44px;padding:0}#themeBtn .ic{margin:0;width:21px;height:21px}
 </style>
 </head>
 <body>
 <div id="welcome" hidden>
- <img src="icon.png" alt=""><h1>Trip Plan</h1><div class="mute" style="font-size:16px">Type your 6-digit code to open your trip.</div>
+ <img src="icon.png" alt=""><h1>Trip Planner</h1><div class="mute" style="font-size:16px">Type your 6-digit code to open your trip.</div>
  <form id="codeForm"><input id="code" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="000000" aria-label="6-digit trip code"><p id="msg" role="status"></p><button class="primary wide" style="margin-top:0">Open my trip</button></form>
  <button class="plain wide" data-act="start" id="startBtn">No code? Start a new trip</button>
  <button class="plain wide" data-act="back" id="backBtn" hidden>Go back to my trip</button>
  <form id="startForm" hidden><label>Trip name<input name="title" required maxlength="60"></label><div class="two"><label>First day<input name="from" type="date" required></label><label>Last day<input name="to" type="date" required></label></div><button class="primary wide">Create trip</button></form>
 </div>
 <div id="app" hidden>
- <header><div><h1 id="tripTitle"></h1><div id="status" role="status"></div></div><button data-act="code" id="codeBtn"><i data-ic="share-2"></i>Share</button></header>
+ <header><div><h1 id="tripTitle"></h1><div id="status" role="status"></div></div><div class="hbtns"><button data-act="theme" id="themeBtn"></button><button data-act="code" id="codeBtn"><i data-ic="share-2"></i>Share</button></div></header>
  <div id="days"><nav id="tabs" aria-label="Days"></nav></div>
  <div id="mapwrap" hidden><div id="map" aria-label="Map of the day"></div><div id="legend"></div></div>
  <main id="main"></main>
@@ -178,7 +185,7 @@ button.leg::before,button.leg::after{content:'';position:absolute;left:50%;heigh
 <script src="photos.js"></script>
 <script src="seed.js"></script>
 <script>
-const VERSION=13,KEY='trip-plan-v1',ACCESS='trip-access-v1',$=s=>document.querySelector(s);
+const VERSION=15,KEY='trip-plan-v1',ACCESS='trip-access-v1',$=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const valid=d=>d&&Array.isArray(d.days)&&d.days.every(x=>x&&typeof x.id==='string')&&Array.isArray(d.items)&&d.items.every(x=>x&&typeof x.title==='string')&&Array.isArray(d.checks)&&d.checks.every(x=>x&&typeof x.text==='string')&&typeof d.info==='string';
@@ -338,6 +345,8 @@ const photos=i=>{const t=(i.title+' '+(i.zh||'')),p=kind(i)==='hotel'?null:PHOTO
 const pic=i=>{const p=photos(i)[0];return art(artOf(i))+(p?`<img src="${p[0]}" alt="" loading="lazy" onerror="this.remove()">`:'')};
 const thumb=i=>{const p=photos(i)[0];return p?`<img src="${p[0]}" alt="">`:art(artOf(i))};
 const acts=i=>`<div class="acts"><button class="didi" data-act="didi" data-id="${esc(i.id)}">${ic('car-taxi-front')}Didi</button><a class="btn" href="${esc(go(i))}" ${OS==='web'?'target="_blank"':`data-web="${esc(go(i,'web'))}"`} rel="noopener">${ic('navigation')}Directions</a>${i.zh?`<button data-act="show" data-id="${esc(i.id)}">${ic('languages')}Show driver</button>`:''}</div>`;
+function showTheme(){const dark=theme()==='dark';document.documentElement.dataset.theme=dark?'dark':'light';$('#themeBtn').innerHTML=ic(dark?'sun':'moon');$('#themeBtn').setAttribute('aria-label',dark?'Switch to light mode':'Switch to dark mode')}
+sysDark.addEventListener('change',showTheme);
 // Home screen install. Android can offer a button, iPhone needs the Share menu.
 let offer=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();offer=e;if($('#install').open)openInstall()});
 const installed=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
@@ -454,6 +463,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
   if(a==='addplace'){S.push({...draft.found[n],src:null});draft.find=null;draft.q='';draft.web=[];recalc()}}
  if(a==='new')openEdit();if(a==='edit')openEdit(i);if(a==='close')b.closest('dialog').close('cancel');
  if(a==='show'){$('#showZh').textContent=i.zh;$('#showEn').textContent=i.title;$('#show').showModal()}
+ if(a==='theme'){try{localStorage.setItem('trip-theme',theme()==='dark'?'light':'dark')}catch{}showTheme()}
  if(a==='install')openInstall();
  if(a==='installnow'&&offer){const o=offer;offer=null;await o.prompt();$('#install').close()}
  if(a==='copysite'){const u=location.href.split(/[?#]/)[0];try{await navigator.clipboard.writeText(u);b.textContent='Copied'}catch{b.textContent=u}}
@@ -484,7 +494,7 @@ $('#main').addEventListener('touchend',e=>{if(!sw)return;const t=e.changedTouche
 document.addEventListener('change',e=>{if(draft&&e.target.id==='startAt'&&e.target.value){draft.start=mins(e.target.value);recalc()}});
 document.addEventListener('input',e=>{if(draft&&e.target.id==='ask')draft.ask=e.target.value;if(draft&&e.target.id==='findq'){const D=draft;D.q=e.target.value;const redraw=()=>{const p=$('#findq')?.selectionStart;drawPlan();const f=$('#findq');if(f){f.focus();f.setSelectionRange(p,p)}};D.web=[];if(!e.isComposing)redraw();clearTimeout(lookT);if(D.q.trim().length>1)lookT=setTimeout(async()=>{const q=D.q;try{const w=await lookup(q.trim());if(D===draft&&q===D.q&&D.find){D.web=w.filter(x=>!catalog().some(p=>p.zh===x.zh));redraw()}}catch{}},700)}
  if(e.target.id==='info'){data.info=e.target.value;save()}});
-screen();
+showTheme();screen();
 async function fromHash(){const h=location.hash;if(!h)return;history.replaceState(null,'',location.pathname);
  const c=h.match(/^#(\d{6})$/);if(c){if(access?.code===c[1]||!okReplace())return;screen(true);$('#code').value=c[1];return join(c[1])}
  const p=h.match(/^#plan=([\w-]+)/);if(p)try{const d=await unpack(p[1]);if(data&&!confirm('Replace the trip on this phone with the shared one?'))return;data=d;data.items.forEach(i=>i.id=i.id||uid());access=null;localStorage.removeItem(ACCESS);current=null;remember();store();screen()}catch{alert('That link is incomplete. Ask for the 6-digit code instead.')}}

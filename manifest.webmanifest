@@ -1,6 +1,6 @@
 {
-  "name": "Trip Plan",
-  "short_name": "Trip Plan",
+  "name": "Trip Planner",
+  "short_name": "Trip Planner",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
