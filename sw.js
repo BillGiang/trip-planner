@@ -1,5 +1,5 @@
-const CACHE = 'trip-plan-v5';
-const FILES = ['./', 'index.html', 'seed.js', 'icons.js', 'manifest.webmanifest', 'icon.png', 'leaflet.js', 'leaflet.css'];
+const CACHE = 'trip-plan-v6';
+const FILES = ['./', 'index.html', 'seed.js', 'icons.js', 'places.js', 'manifest.webmanifest', 'icon.png', 'leaflet.js', 'leaflet.css'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));

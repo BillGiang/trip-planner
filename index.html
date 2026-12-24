@@ -79,6 +79,25 @@ button .ic,.btn .ic{margin-right:7px}.pin .ic,.num .ic{margin:0;width:16px;heigh
 .kind{color:var(--main);margin-right:6px}.todo{list-style:none;margin:12px 0 0;padding:0}.todo li{display:flex;gap:10px;padding:5px 0;font-size:15px}.todo .ic{color:var(--main);margin-top:2px}
 .tip{display:flex;gap:10px;background:var(--soft);border-radius:12px;padding:10px 12px;margin-top:12px;font-size:14px;white-space:pre-line}.tip .ic{color:var(--main);margin-top:1px}
 .foot{display:flex;justify-content:space-between;align-items:center;margin-top:8px}.foot .donebox{margin:0}.foot .edit{margin:0}
+#tabs button{padding:7px 0 6px}#tabs .ic{margin:3px 0 0;width:16px;height:16px;opacity:.75}
+#status{display:flex;align-items:center;gap:5px}#status .ic{width:15px;height:15px;color:var(--main)}
+.badge{flex:none;position:relative;width:52px;height:52px;padding:0;min-height:0;border-radius:16px;background:var(--k);color:#fff}.badge>.ic{margin:0;width:26px;height:26px}.badge i{position:absolute;right:-6px;top:-6px;min-width:22px;height:22px;border-radius:11px;background:var(--ink);color:var(--card);font:700 12px/22px system-ui;text-align:center;border:0}
+.tlbar .stay{background:var(--k)}.ring svg circle:last-child{stroke:var(--k)}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.pills span{display:inline-flex;align-items:center;gap:6px;background:var(--bg);border-radius:20px;padding:6px 12px;font-size:14px}.pills .ic{color:var(--k);width:17px;height:17px}
+.card details{margin:4px 0 0}.card summary{font-size:14px;padding:10px 0 4px}.card .todo{margin-top:4px}.card .tip{margin-top:6px}
+.acts{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px;margin-top:14px}.acts>*{flex-direction:column;gap:4px;font-size:13px;padding:10px 4px}.acts .ic{margin:0;width:22px;height:22px}.acts .didi{background:#ff7a1a;color:#231000}
+.change{width:100%;min-height:52px;margin-bottom:16px;background:linear-gradient(100deg,#0f766e,#4f46e5);color:#fff;font-size:16px}
+#plan{width:100%;max-width:560px;height:100%;max-height:100%;margin:0 auto;border-radius:0;padding:0;background:var(--bg)}#plan[open]{display:flex;flex-direction:column}
+.phead{display:flex;align-items:center;justify-content:space-between;padding:calc(12px + env(safe-area-inset-top)) 16px 10px;background:var(--card);border-bottom:1px solid var(--line)}.phead h2{margin:0}.phead button{background:none;padding:0 8px}.phead .ic{margin:0;width:24px;height:24px}
+.pbody{flex:1;overflow:auto;padding:14px 14px 24px}.pfoot{padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line)}.pfoot .wide{margin:0}
+.ai{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:16px}
+.vibes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}.vibes button{flex-direction:column;gap:5px;font-size:12px;padding:10px 2px;background:var(--bg);color:var(--ink)}.vibes .ic{margin:0;width:26px;height:26px;color:var(--k)}.vibes .on{background:var(--k);color:#fff}.vibes .on .ic{color:#fff}
+.stop{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px;margin-bottom:8px}.stop .badge{width:44px;height:44px;border-radius:14px}.stop .t{font-weight:650;line-height:1.25}.stop .warn{color:var(--warn);font-size:13px}
+.step{display:flex;align-items:center;gap:4px;margin-top:6px}.step button,.mv button{min-height:36px;width:36px;padding:0;border-radius:10px}.step .ic,.mv .ic{margin:0}.step b{min-width:70px;text-align:center;font-size:14px}.mv{display:flex;flex-direction:column;gap:4px;margin-left:auto}.mv button{background:none;color:var(--mute)}
+.pick{display:flex;width:100%;gap:10px;align-items:center;justify-content:flex-start;text-align:left;background:var(--card);border:1px solid var(--line);color:var(--ink);margin-top:8px;font-weight:600}.pick .ic{margin:0;color:var(--k);width:22px;height:22px}.pick small{display:block;color:var(--mute);font-weight:400}
+.spin .ic{animation:sp 1.2s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+#toast{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:9;max-width:480px;margin:auto;background:#16211f;color:#fff;border-radius:14px;padding:8px 8px 8px 16px;display:flex;align-items:center;gap:10px;font-size:15px;box-shadow:0 6px 24px #0005}#toast span{flex:1}#toast button{background:#ffffff22;color:#fff}
+#didi ol{list-style:none;padding:0;margin:0}#didi li{display:flex;gap:12px;align-items:center;padding:9px 0}#didi li>.ic{width:26px;height:26px;color:#c2570c}#didiZh{font-size:26px;font-weight:700;background:var(--bg);border-radius:14px;padding:14px;text-align:center;user-select:all;-webkit-user-select:all}
 </style>
 </head>
 <body>
@@ -111,10 +130,14 @@ button .ic,.btn .ic{margin-right:7px}.pin .ic,.num .ic{margin:0;width:16px;heigh
 <div class="row"><button type="button" class="plain" data-act="close">Cancel</button><button class="primary" value="save">Save</button></div>
 <button type="button" class="danger wide" data-act="delete" id="del">Delete this plan</button></form></dialog>
 <dialog id="show"><div class="mute">请带我去这里<br>Please take me here</div><div class="bigzh" id="showZh" lang="zh-CN"></div><div id="showEn"></div><button class="primary wide" data-act="close">Done</button></dialog>
+<dialog id="didi"><h2>Ride with Didi</h2><div id="didiZh" lang="zh-CN"></div><div class="mute" id="didiEn" style="text-align:center;margin:6px 0 8px"></div><ol><li><i data-ic="copy"></i><span id="didiCopied"></span></li><li><i data-ic="map-pin"></i><span>In Didi, check the pickup is where you are</span></li><li><i data-ic="search"></i><span>Tap the destination box, then press and hold to <b>Paste</b></span></li></ol><a class="btn primary wide" id="didiGo"><i data-ic="car-taxi-front"></i>Open Didi</a><button class="wide" data-act="copydidi"><i data-ic="copy"></i>Copy again</button><button class="plain wide" data-act="close">Close</button></dialog>
+<dialog id="plan"><div class="phead"><h2 id="planTitle"></h2><button data-act="close" aria-label="Close without saving"><i data-ic="x"></i></button></div><div class="pbody" id="planBody"></div><div class="pfoot"><button class="primary wide" data-act="savenight"><i data-ic="check"></i>Save this day</button></div></dialog>
+<div id="toast" role="status" hidden></div>
 <dialog id="codeBox"><h2>Your trip code</h2><div class="bigcode" id="codeText"></div><div class="mute" id="codeHelp"></div><button class="primary wide" data-act="send" id="sendBtn">Send to someone</button><button class="wide" data-act="close">Done</button><button class="plain wide" data-act="other">Open a different code</button></dialog>
 
 <script src="leaflet.js"></script>
 <script src="icons.js"></script>
+<script src="places.js"></script>
 <script src="seed.js"></script>
 <script>
 const KEY='trip-plan-v1',ACCESS='trip-access-v1',$=s=>document.querySelector(s);
@@ -129,19 +152,21 @@ if(!data)access=null;else data.items.forEach(i=>i.id=i.id||uid());
 // Edits are stamped per plan, so two phones can change different things and keep both.
 const strip=i=>{const {segs,segKey,u,...r}=i;return JSON.stringify(Object.entries(r).filter(e=>e[1]!==undefined).sort((a,b)=>a[0]<b[0]?-1:1))};
 let snap=null;
-function remember(){snap={items:new Map(data.items.map(i=>[i.id,strip(i)])),info:data.info,checks:JSON.stringify(data.checks)}}
+function remember(){snap={items:new Map(data.items.map(i=>[i.id,strip(i)])),info:data.info,checks:JSON.stringify(data.checks),days:new Map(data.days.map(d=>[d.id,d.theme]))}}
 if(data)remember();
 function store(){try{localStorage.setItem(KEY,JSON.stringify(data))}catch{alert('This phone could not save the change. Free up some storage and try again.')}}
 function save(){const now=Date.now();data.del=data.del||{};
  for(const i of data.items)if(snap.items.get(i.id)!==strip(i))i.u=now;
  for(const id of snap.items.keys())if(!data.items.some(i=>i.id===id))data.del[id]=now;
  if(snap.info!==data.info)data.infoU=now;if(snap.checks!==JSON.stringify(data.checks))data.checksU=now;
+ for(const d of data.days)if(snap.days.get(d.id)!==d.theme)d.u=now;
  remember();store();later()}
 function merge(a,b){const del={...a.del};for(const [k,v] of Object.entries(b.del||{}))del[k]=Math.max(v,del[k]||0);
  const m=new Map(a.items.map(i=>[i.id,i]));for(const i of b.items){const x=m.get(i.id);if(!x||(i.u||0)>(x.u||0)||((i.u||0)===(x.u||0)&&strip(i)>strip(x)))m.set(i.id,i)}
  const info=(b.infoU||0)>(a.infoU||0)?b:a,checks=(b.checksU||0)>(a.checksU||0)?b:a;
- return {...a,del,items:[...m.values()].filter(i=>!(del[i.id]>=(i.u||0))),info:info.info,infoU:info.infoU,checks:checks.checks,checksU:checks.checksU}}
-const canon=d=>JSON.stringify([d.items.map(i=>i.id+strip(i)).sort(),Object.entries(d.del||{}).sort(),d.info,d.checks]);
+ const bd=new Map((b.days||[]).map(d=>[d.id,d])),days=a.days.map(d=>{const o=bd.get(d.id);return o&&(o.u||0)>(d.u||0)?o:d});
+ return {...a,days,del,items:[...m.values()].filter(i=>!(del[i.id]>=(i.u||0))),info:info.info,infoU:info.infoU,checks:checks.checks,checksU:checks.checksU}}
+const canon=d=>JSON.stringify([d.items.map(i=>i.id+strip(i)).sort(),Object.entries(d.del||{}).sort(),d.info,d.checks,d.days]);
 
 const pipe=async(b,s)=>new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(s)).arrayBuffer());
 async function pack(d){const b=await pipe(new TextEncoder().encode(JSON.stringify(d)),new CompressionStream('deflate-raw'));let s='';b.forEach(x=>s+=String.fromCharCode(x));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
@@ -156,7 +181,7 @@ async function unlock(code){const te=new TextEncoder(),base=await crypto.subtle.
 const aes=a=>crypto.subtle.importKey('raw',ub64(a.key),'AES-GCM',false,['encrypt','decrypt']);
 async function seal(a,d){const iv=crypto.getRandomValues(new Uint8Array(12)),c=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},await aes(a),new TextEncoder().encode(await pack(d))));const o=new Uint8Array(12+c.length);o.set(iv);o.set(c,12);return b64(o)}
 async function open_(a,t){const b=ub64(t);return unpack(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},await aes(a),b.slice(12))))}
-const req=async(u,o={})=>{const r=await fetch(u,{cache:'no-store',signal:AbortSignal.timeout(9000),...o});if(!r.ok)throw Error(r.status);return r.text()};
+const req=async(u,o={})=>{const r=await fetch(u,{cache:'no-store',signal:AbortSignal.timeout(9000),...o});if(!r.ok){const e=Error(r.status);e.body=await r.text().catch(()=>'');throw e}return r.text()};
 // Two stores, so one being down or blocked does not lock you out.
 const STORES=[
  {get:l=>req(`https://textdb.online/${l}?t=${Date.now()}`),put:async(l,v)=>{const r=JSON.parse(await req('https://api.textdb.online/update/',{method:'POST',body:new URLSearchParams({key:l,value:v})}));if(r.status!==1)throw Error('store')}},
@@ -165,7 +190,7 @@ async function pull(a){return Promise.all(STORES.map(async s=>{let t;try{t=(awai
 async function push(a,d,list){const v=await seal(a,d);return (await Promise.all(list.map(s=>s.put(a.loc,v).then(()=>true,()=>false)))).some(Boolean)}
 let timer,busy=false,again=false;
 const later=()=>{clearTimeout(timer);if(access){status('Saving...');timer=setTimeout(sync,900)}};
-function status(t){$('#status').textContent=t}
+function status(t){$('#status').innerHTML=ic(/Offline|later/.test(t)?'cloud-off':/synced/.test(t)?'check':'cloud')+esc(t)}
 async function sync(){if(!access||!data)return;if(busy){again=true;return}busy=true;const a=access;
  try{const got=await pull(a);if(a!==access)return;const up=got.filter(g=>g.ok);if(!up.length){status('Offline. Saved on this phone');return}
   const before=canon(data);let m=data;for(const g of up)if(g.d)m=merge(m,g.d);
@@ -184,7 +209,7 @@ async function makeCode(){for(let n=0;n<5;n++){const code=String(100000+crypto.g
   if(!got.some(g=>g.ok))throw Error('offline');if(got.some(g=>g.d||g.bad))continue;if(!await push(a,data,got.filter(g=>g.ok).map(g=>g.s)))throw Error('offline');setAccess(a);status('Saved and synced');return}throw Error('busy')}
 async function openCode(){$('#codeBox').showModal();$('#sendBtn').hidden=!access;
  if(!access){$('#codeText').textContent='······';$('#codeHelp').textContent='Making your code...';try{await makeCode()}catch{$('#codeHelp').textContent='Could not connect. Check your internet and try again.';return}}
- $('#codeText').textContent=access.code.slice(0,3)+' '+access.code.slice(3);$('#codeHelp').textContent='Type this on any phone to open this trip. Changes show up on both phones. Anyone with the code can see and edit it.';$('#sendBtn').hidden=false}
+ $('#codeText').textContent=access.code.slice(0,3)+' '+access.code.slice(3);$('#codeHelp').textContent='Changes save by themselves and this code never changes. Phones already using it update when online. Anyone with the code can see and edit the trip.';$('#sendBtn').hidden=false}
 
 const t12=t=>{if(!t)return 'Any time';const [h,m]=t.split(':');return `${h%12||12}:${m} ${h<12?'AM':'PM'}`};
 const MODES={car:['Didi / taxi','#2563eb'],metro:['Metro','#a21caf'],walk:['Walk','#15803d'],bus:['Bus','#c2410c'],train:['Train','#475569']};
@@ -238,8 +263,9 @@ const sum=l=>l.reduce((n,i)=>n+(Number(i.cost)||0),0);
 const ic=n=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]||ICONS['map-pin']}</svg>`;
 document.querySelectorAll('[data-ic]').forEach(e=>e.outerHTML=ic(e.dataset.ic));
 const MODEIC={car:'car',metro:'train-front-tunnel',walk:'footprints',bus:'bus',train:'train-front'};
-const KINDS={shop:['Shopping','shopping-bag'],sight:['Sightseeing','landmark'],food:['Food','utensils'],flower:['Flowers','flower-2'],nature:['Nature','sunset'],hotel:['Hotel','bed-double'],flight:['Flight','plane'],other:['Other','map-pin']};
-function kind(i){if(KINDS[i.kind])return i.kind;const t=i.title.toLowerCase();for(const [k,x] of [['hotel',/hotel|hostel/],['flight',/flight|airport|\bfly/],['flower',/flower/],['nature',/lake|gull|sunset|park|forest|hill|mountain|dam\b/],['food',/food|dinner|lunch|breakfast|restaurant|noodle|cafe|hotpot/],['sight',/old street|ancient|temple|town|museum|tower/],['shop',/shop|mall|joy city|pedestrian|market/]])if(x.test(t))return k;return 'other'}
+const KINDS={shop:['Shopping','shopping-bag'],sight:['Sightseeing','landmark'],food:['Food','utensils'],flower:['Flowers','flower-2'],nature:['Nature','trees'],hotel:['Hotel','bed-double'],flight:['Flight','plane'],music:['Music and shows','music'],other:['Other','map-pin']};
+const KCOL={shop:'#be185d',sight:'#4f46e5',food:'#c2410c',flower:'#a21caf',nature:'#15803d',hotel:'#334155',flight:'#0369a1',music:'#7c3aed',other:'#0f766e'};
+function kind(i){if(KINDS[i.kind])return i.kind;const t=i.title.toLowerCase();for(const [k,x] of [['hotel',/hotel|hostel/],['music',/music|theatre|theater|concert|\bbar\b/],['flight',/flight|airport|\bfly/],['flower',/flower/],['nature',/lake|gull|sunset|park|forest|hill|mountain|dam\b/],['food',/food|dinner|lunch|breakfast|restaurant|noodle|cafe|hotpot/],['sight',/old street|ancient|temple|town|museum|tower/],['shop',/shop|mall|joy city|pedestrian|market/]])if(x.test(t))return k;return 'other'}
 const mins=t=>{const [h,m]=t.split(':');return h*60+ +m},clock=m=>t12(String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0'));
 const dur=m=>m<60?m+' min':Math.floor(m/60)+'h'+(m%60?' '+m%60+'m':'');
 // Times and fares can come from the form or be read out of what was typed in the text.
@@ -249,29 +275,94 @@ function facts(i){const T=i.travel||'',N=i.note||'',num=v=>v===''||v==null||!Num
  return {ride:num(i.ride)??(rm?+rm[1]:null),stay:num(i.stay)??(sm?+sm[1]:null),fare:fm?fm[1].replace(/\s/g,''):'',text,todo:lines.filter(x=>/^[•*-]\s?/.test(x)).map(x=>x.replace(/^[•*-]\s*/,'')),tips:lines.filter(x=>!/^[•*-]\s?/.test(x)),about:!!i.est}}
 // "Back to hotel" times are when you leave. Every other time is when you arrive.
 const leaves=i=>isHome(i)&&!!i.travel;
-function timeline(day){const l=items(day).filter(i=>i.time),out=[];if(!l.length)return null;
+function timeline(day){const l=(Array.isArray(day)?day:items(day)).filter(i=>i.time),out=[];if(!l.length)return null;
  l.forEach((i,n)=>{const f=facts(i),t=mins(i.time),ride=f.ride||0,start=leaves(i)?t:t-ride;
   const p=l[n-1];if(p&&!leaves(p)){const from=mins(p.time),gap=start-from,want=facts(p).stay,stay=Math.max(0,want==null?gap:Math.min(want,gap));if(stay)out.push({type:'stay',i:p,from,len:stay});if(gap-stay>0)out.push({type:'free',i:p,from:from+stay,len:gap-stay})}
   if(ride)out.push({type:'go',i,from:start,len:ride});
   if(n===l.length-1&&!leaves(i)&&f.stay)out.push({type:'stay',i,from:t,len:f.stay})});
  if(!out.length)return null;const a=out[0].from,z=Math.max(...out.map(x=>x.from+x.len));return {out,a,z,travel:out.filter(x=>x.type==='go').reduce((s,x)=>s+x.len,0)}}
-function overview(day){const t=timeline(day),cost=sum(items(day));if(!t)return '';const w=t.z-t.a,step=w>720?240:w>360?120:60,ticks=[];for(let m=Math.ceil(t.a/step)*step;m<=t.z;m+=step)ticks.push(m);
- const bit=x=>{const name=x.type==='go'?`${mode(x.i.mode)[0]}, ${dur(x.len)}`:x.type==='stay'?`${x.i.title}, ${dur(x.len)}`:`Free time, ${dur(x.len)}`,wide=x.len/w>.13;return `<button class="${x.type} ${selected===x.i.id?'sel':''}" data-act="jump" data-id="${esc(x.i.id)}" style="flex-grow:${x.len};--leg:${mode(x.i.mode)[1]}" aria-label="${esc(name)}">${x.type==='go'?ic(MODEIC[x.i.mode]||'car'):x.type==='stay'?ic(KINDS[kind(x.i)][1])+(wide?`<span>${dur(x.len)}</span>`:''):wide?'Free '+dur(x.len):''}</button>`};
+function overview(day){const t=timeline(day),cost=sum(Array.isArray(day)?day:items(day));if(!t)return '';const w=t.z-t.a,step=w>720?240:w>360?120:60,ticks=[];for(let m=Math.ceil(t.a/step)*step;m<=t.z;m+=step)ticks.push(m);
+ const bit=x=>{const name=x.type==='go'?`${mode(x.i.mode)[0]}, ${dur(x.len)}`:x.type==='stay'?`${x.i.title}, ${dur(x.len)}`:`Free time, ${dur(x.len)}`,wide=x.len/w>.13;return `<button class="${x.type} ${selected===x.i.id?'sel':''}" data-act="jump" data-id="${esc(x.i.id)}" style="flex-grow:${x.len};--k:${KCOL[kind(x.i)]};--leg:${mode(x.i.mode)[1]}" aria-label="${esc(name)}">${x.type==='go'?ic(MODEIC[x.i.mode]||'car'):x.type==='stay'?ic(KINDS[kind(x.i)][1])+(wide?`<span>${dur(x.len)}</span>`:''):wide?'Free '+dur(x.len):''}</button>`};
  return `<div class="facts"><div class="fact">${ic('clock')}<b>${clock(t.a)}</b>Head out</div><div class="fact">${ic(leaves(t.out.at(-1).i)?'bed-double':'check')}<b>${clock(t.z)}</b>${leaves(t.out.at(-1).i)?'Back at hotel':'Finish'}</div><div class="fact">${cost?ic('wallet')+`<b>Up to ¥${cost}</b>Planned costs`:ic('hourglass')+`<b>${dur(t.travel)}</b>Travel time`}</div></div>
- <div class="tl"><div class="tlbar">${t.out.map(bit).join('')}</div><div class="ticks">${ticks.map(m=>`<span style="left:${Math.min(95,Math.max(5,(m-t.a)/w*100))}%">${clock(m).replace(':00','')}</span>`).join('')}</div><div class="tlkey"><span><i></i>At a place</span><span><i class="k2" style="background:${mode(t.out.find(x=>x.type==='go')?.i.mode)[1]}"></i>Traveling</span>${t.out.some(x=>x.type==='free')?'<span><i class="k3"></i>Free time</span>':''}</div></div>`}
+ <div class="tl"><div class="tlbar">${t.out.map(bit).join('')}</div><div class="ticks">${ticks.map(m=>`<span style="left:${Math.min(95,Math.max(5,(m-t.a)/w*100))}%">${clock(m).replace(':00','')}</span>`).join('')}</div><div class="tlkey"><span><i style="background:var(--mute)"></i>At a place</span><span><i class="k2" style="background:${mode(t.out.find(x=>x.type==='go')?.i.mode)[1]}"></i>Traveling</span>${t.out.some(x=>x.type==='free')?'<span><i class="k3"></i>Free time</span>':''}</div></div>`}
 function ring(m){const c=163.4,p=Math.min(1,m/60);return `<div class="ring" role="img" aria-label="${esc(dur(m))} here"><svg viewBox="0 0 64 64" fill="none" stroke-width="6"><circle cx="32" cy="32" r="26" stroke="var(--line)"/><circle cx="32" cy="32" r="26" stroke="var(--main)" stroke-linecap="round" stroke-dasharray="${(c*p).toFixed(1)} ${c}"/></svg><b>${m<60||m===60?m:(m/60).toFixed(1).replace('.0','')}</b><span>${m<=60?'min':'hours'}</span></div>`}
 const todoIc=t=>/snack|food|drink|dinner|eat/i.test(t)?'utensils':/tea\b|pastr|coffee/i.test(t)?'coffee':/look for/i.test(t)?'search':/architect|historic|temple/i.test(t)?'landmark':/photo/i.test(t)?'camera':/shop|souvenir|cloth|craft|browse|product|store/i.test(t)?'shopping-bag':'check';
 function card(i){const n=nums[i.id],m=mode(i.mode),f=facts(i),k=kind(i),cost=Number(i.cost)||0,high=+(f.fare.split('-').pop()||0),plan=i.day!=='ideas';
  const start=plan&&i.time&&f.ride?mins(i.time)-(leaves(i)?0:f.ride):null;
  const leg=i.travel||f.ride?`<div class="leg" style="--leg:${m[1]}"><div class="legic">${ic(MODEIC[i.mode]||'car')}</div><div><div class="chips"><span>${esc(m[0])}</span>${f.ride?`<span>${ic('hourglass')}${f.about?'about ':''}${dur(f.ride)}</span>`:''}${f.fare?`<span>${ic('wallet')}¥${esc(f.fare)}</span>`:''}</div><div class="legtxt">${start!=null?`<b>Leave ${clock(start)}</b>${f.text?' · ':''}`:''}${esc(f.text)}</div></div></div>`:'';
- return `${leg}<article data-card="${esc(i.id)}" class="card ${i.done?'done':''} ${selected===i.id?'sel':''}"><div class="top">${n?`<button class="num ${n==='H'?'home':''}" data-act="focus" data-id="${esc(i.id)}" aria-label="Show ${esc(i.title)} on the map">${n==='H'?ic('bed-double'):n}</button>`:''}<div class="grow"><div class="time">${start!=null&&leaves(i)?'Arrive '+clock(start+f.ride):esc(t12(i.time))}${cost&&cost!==high?`<span class="mute"> · up to ¥${esc(i.cost)}</span>`:''}</div><div class="title"><span class="kind">${n==='H'?'':ic(KINDS[k][1])}</span>${esc(i.title)}</div>${i.zh?`<div class="zh" lang="zh-CN">${esc(i.zh)}</div>`:''}</div>${f.stay?ring(f.stay):''}</div>${f.todo.length?`<ul class="todo">${f.todo.map(t=>`<li>${ic(todoIc(t))}<span>${esc(t)}</span></li>`).join('')}</ul>`:''}${f.tips.length?`<div class="tip">${ic('lightbulb')}<span>${esc(f.tips.join('\n'))}</span></div>`:''}<div class="row"><a class="btn" href="${esc(go(i))}" ${OS==='web'?'target="_blank"':`data-web="${esc(go(i,'web'))}"`} rel="noopener">${ic('navigation')}Directions</a>${i.zh?`<button data-act="show" data-id="${esc(i.id)}">${ic('languages')}Show driver</button>`:''}</div><div class="foot">${plan?`<label class="donebox"><input type="checkbox" data-done="${esc(i.id)}" ${i.done?'checked':''}>Done</label>`:'<span></span>'}<button class="edit" data-act="edit" data-id="${esc(i.id)}" aria-label="Edit ${esc(i.title)}">${ic('pencil')}Edit</button></div></article>`}
+ const label={utensils:'Food',coffee:'Tea and coffee',search:'Look for',landmark:'Old streets',camera:'Photos','shopping-bag':'Shopping'},pills=[...new Set(f.todo.map(todoIc))].filter(x=>label[x]);
+ return `${leg}<article data-card="${esc(i.id)}" style="--k:${KCOL[k]}" class="card ${i.done?'done':''} ${selected===i.id?'sel':''}"><div class="top"><button class="badge" ${n?`data-act="focus" data-id="${esc(i.id)}"`:'disabled'} aria-label="Show ${esc(i.title)} on the map">${ic(KINDS[k][1])}${n&&n!=='H'?`<i>${n}</i>`:''}</button><div class="grow"><div class="time">${start!=null&&leaves(i)?'Arrive '+clock(start+f.ride):esc(t12(i.time))}${cost&&cost!==high?`<span class="mute"> · up to ¥${esc(i.cost)}</span>`:''}</div><div class="title">${esc(i.title)}</div>${i.zh?`<div class="zh" lang="zh-CN">${esc(i.zh)}</div>`:''}</div>${f.stay?ring(f.stay):''}</div>${pills.length?`<div class="pills">${pills.map(x=>`<span>${ic(x)}${label[x]}</span>`).join('')}</div>`:''}${f.todo.length||f.tips.length?`<details><summary>Details</summary>${f.todo.length?`<ul class="todo">${f.todo.map(t=>`<li>${ic(todoIc(t))}<span>${esc(t)}</span></li>`).join('')}</ul>`:''}${f.tips.length?`<div class="tip">${ic('lightbulb')}<span>${esc(f.tips.join('\n'))}</span></div>`:''}</details>`:''}<div class="acts"><button class="didi" data-act="didi" data-id="${esc(i.id)}">${ic('car-taxi-front')}Didi</button><a class="btn" href="${esc(go(i))}" ${OS==='web'?'target="_blank"':`data-web="${esc(go(i,'web'))}"`} rel="noopener">${ic('navigation')}Directions</a>${i.zh?`<button data-act="show" data-id="${esc(i.id)}">${ic('languages')}Show driver</button>`:''}</div><div class="foot">${plan?`<label class="donebox"><input type="checkbox" data-done="${esc(i.id)}" ${i.done?'checked':''}>Done</label>`:'<span></span>'}<button class="edit" data-act="edit" data-id="${esc(i.id)}" aria-label="Edit ${esc(i.title)}">${ic('pencil')}Edit</button></div></article>`}
+const dayIcon=d=>{const l=items(d.id),x=l.find(i=>kind(i)!=='hotel');return /arrive|fly|leave/i.test(d.theme)?'plane':x?KINDS[kind(x)][1]:l.length?'bed-double':'plus'};
+let toastT;function toast(t,act,label){clearTimeout(toastT);$('#toast').innerHTML=`<span>${esc(t)}</span>${act?`<button data-act="${act}">${ic('undo-2')}${label}</button>`:''}`;$('#toast').hidden=false;toastT=setTimeout(()=>$('#toast').hidden=true,act?15000:5000)}
+
+// Didi has no public way to pass a destination in, so copy it and open the app. Its pickup defaults to where you are.
+let didiItem=null;
+async function copyDidi(){const t=didiItem.zh||didiItem.title;try{await navigator.clipboard.writeText(t);$('#didiCopied').textContent='Destination copied'}catch{$('#didiCopied').textContent='Press and hold the name above to copy it'}}
+function openDidi(i){didiItem=i;$('#didiZh').textContent=i.zh||i.title;$('#didiEn').textContent=i.title;$('#didiCopied').textContent='Copying...';$('#didiGo').href=OS==='android'?'intent://#Intent;scheme=diditaxi;package=com.sdu.didi.psnger;end':'diditaxi://';$('#didi').showModal();copyDidi()}
+
+// Day planner. Works on a draft, and nothing changes in the trip until Save.
+const VIBES={food:['Food','utensils','#c2410c'],shopping:['Shopping','shopping-bag','#be185d'],romantic:['Date night','heart','#e11d48'],night:['City lights','moon','#4f46e5'],nature:['Nature','trees','#15803d'],culture:['Culture','landmark','#92400e'],music:['Music','music','#7c3aed'],relax:['Easy pace','leaf','#0f766e']};
+let draft=null,undo=null,lookT;const roads=new Map();
+const catalog=()=>data.city===PLACES.city?PLACES.list:[];
+const hav=(a,b)=>{const R=Math.PI/180,x=(b.lng-a.lng)*R*Math.cos((a.lat+b.lat)/2*R),y=(b.lat-a.lat)*R;return Math.hypot(x,y)*6371};
+async function road(a,b){const k=[a.lat,a.lng,b.lat,b.lng].join();if(roads.has(k))return roads.get(k);let v={km:hav(a,b)*1.35,min:hav(a,b)*1.35/32*60};
+ try{const x=JSON.parse(await req(`https://router.project-osrm.org/route/v1/driving/${a.lng},${a.lat};${b.lng},${b.lat}?overview=simplified&geometries=polyline`,{signal:AbortSignal.timeout(5000)})).routes[0];v={km:x.distance/1000,min:x.duration/60,path:x.geometry};roads.set(k,v)}catch{}return v}
+async function leg(a,b){if(!located(a)||!located(b))return {mode:'car',ride:'',est:false,travel:`From ${a?.title||'the last stop'}`,cost:''};
+ const d=hav(a,b)*1.3;if(d<1.3)return {mode:'walk',ride:Math.max(5,Math.round(d/4.5*12)*5),est:true,travel:`From ${a.title}`,cost:'',segs:undefined,segKey:undefined};
+ const v=await road(a,b),f=8+Math.max(0,v.km-3)*1.8,hi=Math.ceil(f*1.3);return {mode:'car',ride:Math.max(10,Math.ceil((v.min*1.5+3)/5)*5),est:true,travel:`From ${a.title}. ¥${Math.floor(f*.9)}-${hi}`,cost:hi,...(v.path?{segs:[{mode:'car',path:v.path}],segKey:legKey(a,{...b,mode:'car'})}:{segs:undefined,segKey:undefined})}}
+const LEG=['mode','ride','est','travel','cost','segs','segKey'];
+const hm=m=>String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+function openPlan(day){const d=data.days.find(x=>x.id===day),l=items(day),t=timeline(day),stay=l.filter(i=>!leaves(i)),home=l.find(leaves);
+ draft={day,theme:d.theme,start:t?.a??1080,vibes:new Set(),ask:'',home,busy:false,msg:'',find:null,stops:stay.map(i=>{const b=t?t.out.filter(x=>x.i===i&&x.type!=='go').reduce((s,x)=>s+x.len,0):0;return {src:i,title:i.title,zh:i.zh,lat:i.lat,lng:i.lng,kind:kind(i),stay:b||facts(i).stay||60}})};
+ $('#planTitle').textContent=`Plan ${d.label} ${d.date}`;$('#plan').showModal();recalc()}
+function recalc(){const D=draft;D.ready=false;return D.work=recalc_()}
+async function recalc_(){const D=draft,n=D.n=(D.n||0)+1,base=located(data.base)?data.base:null;let prev=base,prevId=base?'home':null,at=D.start;const out=[];drawPlan();
+ const old=D.stops.length&&items(D.day).filter(i=>!leaves(i)),before=id=>{const k=old.findIndex(i=>i.id===id);return k<0?undefined:k?old[k-1].id:base?'home':null};
+ for(const s of D.stops){const same=s.src&&before(s.src.id)===prevId,g=same?{...Object.fromEntries(LEG.map(k=>[k,s.src[k]])),ride:facts(s.src).ride??''}:prev?await leg(prev,s):{mode:'car',ride:'',travel:'',cost:'',est:false};
+  if(D!==draft||n!==D.n)return;at+=+g.ride||0;const p=catalog().find(x=>x.zh===s.zh);s.warn=s.unsure?'Not confirmed. Check it on the map first':p&&at<mins(p.open)-15?`Usually better after ${t12(p.open)}`:p&&at+s.stay>mins(p.close==='24:00'?'23:59':p.close)+15?'May be closed by then':'';
+  out.push({...(s.src||{id:uid(),done:false,note:(s.todo||[]).map(x=>'• '+x).join('\n')}),title:s.title,zh:s.zh||'',lat:s.lat,lng:s.lng,kind:s.kind,...g,day:D.day,time:hm(at),stay:s.stay});at+=s.stay;prev=s;prevId=s.src?.id||'new'}
+ if(base&&D.stops.length){const last=D.stops.at(-1),same=D.home&&last.src&&old.at(-1)?.id===last.src.id,g=same?{...Object.fromEntries(LEG.map(k=>[k,D.home[k]])),ride:facts(D.home).ride??''}:await leg(prev,base);if(D!==draft||n!==D.n)return;
+  out.push({...(D.home||{id:uid(),done:false,note:''}),title:'Back to hotel',zh:base.zh||'',lat:base.lat,lng:base.lng,kind:'hotel',...g,day:D.day,time:hm(at),stay:''})}
+ D.items=out;D.late=at>=1440;D.ready=true;drawPlan()}
+function drawPlan(){const D=draft,top=$('#planBody').scrollTop,list=D.items||[];
+ const found=D.find&&[...catalog().filter(p=>!D.stops.some(s=>s.zh===p.zh)&&(!D.q||(p.title+p.zh).toLowerCase().includes(D.q.toLowerCase()))),...(D.web||[])];
+ $('#planBody').innerHTML=`<div class="ai"><h2>What sounds fun?</h2><div class="vibes">${Object.entries(VIBES).map(([k,v])=>`<button data-act="vibe" data-id="${k}" class="${D.vibes.has(k)?'on':''}" aria-pressed="${D.vibes.has(k)}" style="--k:${v[2]}">${ic(v[1])}${v[0]}</button>`).join('')}</div><input id="ask" maxlength="240" placeholder="Anything else? e.g. home by 10" aria-label="Anything else you want" value="${esc(D.ask)}" style="margin:0"><button class="change wide ${D.busy?'spin':''}" style="margin:10px 0 0" data-act="askai" ${D.busy?'disabled':''}>${ic(D.busy?'refresh-cw':'wand-sparkles')}${D.busy?'Planning...':D.ai?'Try another plan':'Plan it for me'}</button><p class="mute" id="aiMsg" style="margin:8px 0 0" role="status">${esc(D.msg||'Uses a free AI service. Your hotel and notes are not sent to it.')}</p>${D.wait?`<button class="wide" style="margin:8px 0 0" data-act="skipai">${ic('leaf')}Use a quick idea now</button>`:''}</div>
+ <h2>${esc(D.theme||'Your plan')}</h2><label style="display:flex;align-items:center;gap:10px">${ic('clock')}Head out at<input id="startAt" type="time" value="${hm(D.start)}" style="width:auto;margin:0"></label>${list.length?overview(list):''}${D.late?'<div class="tip" style="margin-bottom:12px">'+ic('moon')+'<span>This runs past midnight. Remove a stop or head out earlier.</span></div>':''}
+ ${D.stops.map((s,n)=>`<div class="stop" style="--k:${KCOL[s.kind]||KCOL.other}"><div class="badge" style="display:flex;align-items:center;justify-content:center">${ic((KINDS[s.kind]||KINDS.other)[1])}<i>${n+1}</i></div><div class="grow"><div class="t">${esc(s.title)}</div>${s.warn?`<div class="warn">${esc(s.warn)}</div>`:''}<div class="step"><button data-act="less" data-n="${n}" aria-label="Less time">${ic('minus')}</button><b>${dur(s.stay)}</b><button data-act="more" data-n="${n}" aria-label="More time">${ic('plus')}</button></div></div><div class="mv">${n?`<button data-act="up" data-n="${n}" aria-label="Move ${esc(s.title)} earlier">${ic('arrow-up')}</button>`:''}<button data-act="drop" data-n="${n}" aria-label="Remove ${esc(s.title)}">${ic('x')}</button></div></div>`).join('')||'<div class="card mute">No stops yet. Pick what sounds fun above, or add a place.</div>'}
+ ${D.find?`<input id="findq" placeholder="Search for a place" aria-label="Search for a place" value="${esc(D.q||'')}">${found.map((p,n)=>`<button class="pick" data-act="addplace" data-n="${n}" style="--k:${KCOL[p.kind]}">${ic(KINDS[p.kind][1])}<span>${esc(p.title)}<small>${esc(p.zh)}</small></span></button>`).join('')||'<p class="mute">No match yet. Try the Chinese name.</p>'}`:`<button class="wide" data-act="find">${ic('plus')}Add a place</button>`}`;
+ D.found=found;$('#planBody').scrollTop=top;$('[data-act=savenight]').disabled=D.busy||!D.items}
+const kindOf=p=>({restaurant:'food',cafe:'food',fast_food:'food',bar:'music',pub:'music',theatre:'music',mall:'shop',retail:'shop',marketplace:'shop',park:'nature',nature_reserve:'nature',museum:'sight',place_of_worship:'sight',attraction:'sight',hotel:'hotel'})[p.osm_value]||'other';
+async function lookup(q,n=5){const b=located(data.base)?data.base:null,j=JSON.parse(await req('https://photon.komoot.io/api/?limit='+n+'&q='+encodeURIComponent(q)+(b?`&lat=${b.lat.toFixed(1)}&lon=${b.lng.toFixed(1)}`:'')));
+ return j.features.filter(f=>f.properties.name).map(f=>({title:f.properties.name,zh:/[\u4e00-\u9fff]/.test(f.properties.name)?f.properties.name:'',lat:+f.geometry.coordinates[1].toFixed(5),lng:+f.geometry.coordinates[0].toFixed(5),kind:kindOf(f.properties),stay:60})).filter(p=>!b||hav(p,b)<60)}
+function offlinePlan(D){const v=[...D.vibes],used=new Set(data.items.filter(i=>i.day!==D.day).map(i=>i.zh)),seen=D.seen||(D.seen=new Set());
+ const rank=catalog().filter(p=>!used.has(p.zh)).map(p=>({p,s:v.filter(x=>p.vibes.includes(x)).length*3-(seen.has(p.id)?4:0)+Math.random()})).sort((a,b)=>b.s-a.s);if(!rank.length)return null;
+ const first=rank[0].p,near=rank.slice(1).sort((a,b)=>(b.s-hav(b.p,first)*.5)-(a.s-hav(a.p,first)*.5)).slice(0,D.vibes.has('relax')?1:2).map(x=>x.p),all=[first,...near].sort((a,b)=>mins(a.close==='24:00'?'23:59':a.close)-mins(b.close==='24:00'?'23:59':b.close));all.forEach(p=>seen.add(p.id));
+ return {title:v.length?VIBES[v[0]][0]+' evening':'A night out',start:hm(Math.max(960,mins(all[0].open)+60)),stops:all.map(p=>({id:p.id}))}}
+async function askAI(D){const d=data.days.find(x=>x.id===D.day),cat=catalog(),others=data.items.filter(i=>i.day!==D.day&&i.day!=='ideas'&&!isHome(i)).map(i=>i.title).slice(0,20),now=D.stops.map(s=>s.title);
+ const sys=`You plan one evening out for two travelers. Reply with JSON only: {"title":"3 to 5 words","start":"HH:MM 24h time they leave the hotel","stops":[{"id":"id from the list","stay":minutes,"todo":["up to 2 short things to do, max 7 words each"]}]}. Use 1 to 4 stops, in a sensible order, close together when possible, home before 23:30 unless asked. Respect opening hours. ${cat.length?'Prefer places from the list. Only if the request needs a place not on the list, use {"name":"English name","zh":"exact Chinese name","kind":"food|shop|sight|nature|music|other","stay":minutes,"todo":[]} instead of id, and only for real places you are sure of.':'Give each stop as {"name","zh" (local name),"kind":"food|shop|sight|nature|music|other","stay","todo"} using real, well-known places only.'}`;
+ const user=`Trip: ${data.title}. Day: ${d.label} ${d.date}. Mood: ${[...D.vibes].map(v=>VIBES[v][0]).join(', ')||'surprise us'}. Request: ${D.ask||'none'}. Already planned on other days, do not repeat: ${others.join('; ')||'none'}. Current plan for this day, suggest something different unless the request says otherwise: ${now.join('; ')||'none'}.${cat.length?' List: '+JSON.stringify(cat.map(p=>({id:p.id,name:p.title,open:p.open,close:p.close,mood:p.vibes.join(' '),area:p.lat>25.02?'downtown':p.lng<102.7?'lakeside':'south'}))):''}`;
+ const res=JSON.parse(await req('https://text.pollinations.ai/openai',{method:'POST',headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(35000),body:JSON.stringify({model:'openai',messages:[{role:'system',content:sys},{role:'user',content:user}],response_format:{type:'json_object'},seed:Math.floor(Math.random()*1e6)})}));
+ const txt=res.choices[0].message.content,j=JSON.parse(txt.slice(txt.indexOf('{'),txt.lastIndexOf('}')+1));if(!Array.isArray(j.stops)||!j.stops.length)throw Error('empty');return j}
+async function toStops(j){const out=[];for(const s of j.stops.slice(0,5)){const p=catalog().find(x=>x.id===s.id||(s.zh&&x.zh===s.zh)),stay=Math.min(240,Math.max(20,Math.round((+s.stay||p?.stay||60)/5)*5)),todo=(Array.isArray(s.todo)?s.todo:[]).filter(x=>typeof x==='string').slice(0,3).map(x=>x.slice(0,80));
+  if(p){if(!out.some(o=>o.zh===p.zh))out.push({...p,stay,todo:todo.length?todo:p.todo,src:null});continue}
+  const name=String(s.name||'').slice(0,80),zh=String(s.zh||'').slice(0,80);if(!name)continue;let hit=null;try{hit=(await lookup(zh||name,3)).find(x=>x.zh===zh||x.zh&&zh&&(x.zh.includes(zh)||zh.includes(x.zh)))}catch{}
+  out.push({title:name,zh,kind:KINDS[s.kind]?s.kind:'other',lat:hit?.lat,lng:hit?.lng,stay,todo,unsure:!hit,src:null})}return out}
+async function runAI(){const D=draft;if(D.busy)return;D.busy=true;D.msg='Thinking about your evening. This can take up to half a minute.';drawPlan();let j=null,ai=true;
+ for(let n=0;n<3&&!j&&!D.skip;n++)try{j=await askAI(D);if(D!==draft)return;const st=await toStops(j);if(!st.length)throw 0;j.done=st}catch(e){j=null;if(!navigator.onLine)break;if(/^(402|429)$/.test(e.message)){const s=Math.min(60,+(/after (\d+)s/i.exec(e.body||'')||[0,45])[1]+1);for(let k=s;k>0&&D===draft&&!D.skip;k--){D.msg=`The free AI takes one request at a time. Trying again in ${k}s`;D.wait=true;if(k===s)drawPlan();else $('#aiMsg').textContent=D.msg;await new Promise(z=>setTimeout(z,1000))}if(D!==draft)return;D.wait=false;D.msg='Thinking about your evening...';drawPlan()}else if(n)break}
+ if(D!==draft)return;if(!j){ai=false;j=offlinePlan(D);if(j)j.done=await toStops(j)}
+ D.busy=false;D.skip=false;if(!j){D.msg='The AI did not answer. Try again, or add places yourself below.';drawPlan();return}
+ D.stops=j.done;D.ai=true;D.theme=String(j.title||'A night out').slice(0,50);if(/^([01]?\d|2[0-3]):[0-5]\d$/.test(j.start||''))D.start=Math.min(1320,Math.max(480,mins(j.start)));
+ D.msg=ai?'Here is an idea. Change anything below, or try another.':'The AI could not be reached, so this uses the built-in place list.';await recalc()}
+async function saveNight(){const D=draft;if(D.saving)return;D.saving=true;const sb=$('[data-act=savenight]');sb.disabled=true;while(D===draft&&!D.ready)await D.work;sb.disabled=false;if(D!==draft)return;const d=data.days.find(x=>x.id===D.day);undo={day:D.day,theme:d.theme,items:structuredClone(items(D.day))};
+ data.items=data.items.filter(i=>i.day!==D.day).concat(D.items);d.theme=D.theme;selected=null;current=D.day;view='plan';save();$('#plan').close();draft=null;render();scrollTo(0,0);toast(access?'Saved. Your code shows the new plan':'Saved on this phone','undo','Undo')}
+function undoNight(){if(!undo)return;data.items=data.items.filter(i=>i.day!==undo.day).concat(undo.items);data.days.find(d=>d.id===undo.day).theme=undo.theme;for(const i of undo.items)delete data.del?.[i.id];current=undo.day;undo=null;save();render();toast('Your old plan is back')}
 function render(){
  if(!data.days.some(d=>d.id===current)){const t=new Date(),k=(t.getMonth()+1)+'/'+t.getDate();current=(data.days.find(d=>d.date===k&&items(d.id).length)||data.days.find(d=>dayLegs(d.id).length)||data.days[0])?.id}
  nums=view==='plan'?numbers(current):{};$('#tripTitle').textContent=data.title||'My trip';$('#days').hidden=view!=='plan';
- $('#tabs').innerHTML=data.days.map(d=>`<button data-go="${esc(d.id)}" class="${d.id===current?'on':''}">${esc(d.label)}<b>${esc(String(d.date).split('/').pop())}</b></button>`).join('');
+ $('#tabs').innerHTML=data.days.map(d=>`<button data-go="${esc(d.id)}" class="${d.id===current?'on':''}">${esc(d.label)}<b>${esc(String(d.date).split('/').pop())}</b>${ic(dayIcon(d))}</button>`).join('');
  document.querySelectorAll('#bar [data-view]').forEach(b=>b.classList.toggle('on',b.dataset.view===view));
  const d=data.days.find(x=>x.id===current),l=d?items(d.id):[],none=t=>`<div class="card mute">${t}</div>`;
- $('#main').innerHTML=view==='plan'?`<h2>${esc(d.theme||d.label+' '+d.date)}<small>${esc(d.label)} ${esc(d.date)}</small></h2>${overview(d.id)}${l.map(card).join('')||none('Nothing planned yet. Tap Add to plan something.')}`
+ $('#main').innerHTML=view==='plan'?`<h2>${esc(d.theme||d.label+' '+d.date)}<small>${esc(d.label)} ${esc(d.date)}</small></h2><button class="change" data-act="plan">${ic('wand-sparkles')}${l.length?'Change this day':'Plan this day'}</button>${overview(d.id)}${l.map(card).join('')||none('Nothing planned yet. Tap Add to plan something.')}`
  :view==='ideas'?`<h2>Ideas<small>Places you might go. Tap Edit to put one on a day.</small></h2>${items('ideas').map(card).join('')||none('No ideas saved yet.')}`
  :`<h2>Flights, hotel and contacts</h2><div class="card"><textarea id="info" rows="9" aria-label="Flights, hotel and contacts" style="margin:0">${esc(data.info)}</textarea></div><h2>Before you go</h2><div class="card">${data.checks.map((c,n)=>`<div class="check"><input type="checkbox" id="c${n}" data-check="${n}" ${c.done?'checked':''}><span><label for="c${n}" style="margin:0;font-size:16px;color:inherit">${esc(c.text)}</label></span><button data-act="uncheck" data-id="${n}" aria-label="Remove ${esc(c.text)}">×</button></div>`).join('')}<button class="wide" data-act="addcheck">Add to list</button></div>`;
  drawMap()}
@@ -285,6 +376,11 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
  if(b.dataset.view){view=b.dataset.view;selected=null;render();scrollTo(0,0);return}
  const a=b.dataset.act,i=data?.items.find(x=>x.id===b.dataset.id);
  if(a==='focus')select(i.id);if(a==='jump'){select(i.id,true);document.querySelectorAll('.tlbar button').forEach(x=>x.classList.toggle('sel',x.dataset.id===i.id))}if(a==='allroute')select(null);if(a==='pick')openPick();if(a==='big'){$('#mapwrap').classList.toggle('big');drawMap()}
+ if(a==='didi')openDidi(i);if(a==='copydidi')copyDidi();if(a==='plan')openPlan(current);if(a==='undo')undoNight();
+ if(draft){const n=+b.dataset.n,S=draft.stops;if(a==='vibe'){const v=b.dataset.id;draft.vibes.has(v)?draft.vibes.delete(v):draft.vibes.add(v);drawPlan()}
+  if(a==='askai')runAI();if(a==='skipai')draft.skip=true;if(a==='savenight')saveNight();if(a==='find'){draft.find=true;drawPlan();$('#findq').focus()}
+  if(a==='less'||a==='more'){S[n].stay=Math.min(360,Math.max(15,S[n].stay+(a==='less'?-15:15)));recalc()}if(a==='drop'){S.splice(n,1);recalc()}if(a==='up'){S.splice(n-1,0,S.splice(n,1)[0]);recalc()}
+  if(a==='addplace'){S.push({...draft.found[n],src:null});draft.find=null;draft.q='';draft.web=[];recalc()}}
  if(a==='new')openEdit();if(a==='edit')openEdit(i);if(a==='close')b.closest('dialog').close('cancel');
  if(a==='show'){$('#showZh').textContent=i.zh;$('#showEn').textContent=i.title;$('#show').showModal()}
  if(a==='code')openCode();
@@ -306,7 +402,10 @@ $('#form').addEventListener('submit',e=>{if(e.submitter?.value!=='save')return;c
  for(const k of ['cost','stay','ride'])v[k]=v[k]===''?'':Number(v[k]);if(v.ride!==''&&v.ride!==facts(data.items.find(i=>i.id===editing)||{title:''}).ride)v.est=false;v.lat=picked?.lat;v.lng=picked?.lng;if(v.day==='ideas')view='ideas';else{view='plan';current=v.day}selected=null;
  const old=data.items.find(i=>i.id===editing);if(old)Object.assign(old,v);else data.items.push({id:editing||uid(),done:false,...v});save();render()});
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset.done){data.items.find(i=>i.id===t.dataset.done).done=t.checked;save();render()}if(t.dataset.check){data.checks[+t.dataset.check].done=t.checked;save()}});
-document.addEventListener('input',e=>{if(e.target.id==='info'){data.info=e.target.value;save()}});
+$('#plan').addEventListener('close',()=>draft=null);
+document.addEventListener('change',e=>{if(draft&&e.target.id==='startAt'&&e.target.value){draft.start=mins(e.target.value);recalc()}});
+document.addEventListener('input',e=>{if(draft&&e.target.id==='ask')draft.ask=e.target.value;if(draft&&e.target.id==='findq'){const D=draft;D.q=e.target.value;const redraw=()=>{const p=$('#findq')?.selectionStart;drawPlan();const f=$('#findq');if(f){f.focus();f.setSelectionRange(p,p)}};D.web=[];if(!e.isComposing)redraw();clearTimeout(lookT);if(D.q.trim().length>1)lookT=setTimeout(async()=>{const q=D.q;try{const w=await lookup(q.trim());if(D===draft&&q===D.q&&D.find){D.web=w.filter(x=>!catalog().some(p=>p.zh===x.zh));redraw()}}catch{}},700)}
+ if(e.target.id==='info'){data.info=e.target.value;save()}});
 screen();
 async function fromHash(){const h=location.hash;if(!h)return;history.replaceState(null,'',location.pathname);
  const c=h.match(/^#(\d{6})$/);if(c){if(access?.code===c[1]||!okReplace())return;screen(true);$('#code').value=c[1];return join(c[1])}
