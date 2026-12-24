@@ -1,4 +1,4 @@
-const CACHE = 'trip-plan-v7';
+const CACHE = 'trip-plan-v8';
 const FILES = ['./', 'index.html', 'seed.js', 'icons.js', 'places.js', 'art.js', 'manifest.webmanifest', 'icon.png', 'leaflet.js', 'leaflet.css'];
 
 self.addEventListener('install', e => {
