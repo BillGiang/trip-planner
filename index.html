@@ -124,6 +124,8 @@ button.leg{position:relative;width:100%;margin:34px 0;padding:16px 14px;gap:14px
 button.leg::before,button.leg::after{content:'';position:absolute;left:50%;height:26px;border-left:4px dotted var(--leg);transform:translateX(-50%)}button.leg::before{bottom:calc(100% + 4px)}button.leg::after{top:calc(100% + 4px)}
 button.leg:first-of-type::before{height:20px}
 .leg .legic{width:52px;height:52px}.leg .legic .ic{width:28px;height:28px}.leg .chips{font-size:16px}.leg .legtxt{margin-top:4px}.leg .go1{margin:0 0 0 auto}
+.getapp{width:100%;justify-content:flex-start;text-align:left;gap:12px;padding:12px 14px;margin:4px 0 14px;border-radius:16px}.getapp .ic{margin:0;width:26px;height:26px;flex:none}.getapp small{display:block;font-weight:400}
+#install ol{list-style:none;padding:0;margin:0}#install li{display:flex;gap:14px;align-items:center;padding:11px 0}#install li .ic{margin:0;width:30px;height:30px;color:var(--main);flex:none}
 </style>
 </head>
 <body>
@@ -158,6 +160,7 @@ button.leg:first-of-type::before{height:20px}
 <dialog id="show"><div class="mute">请带我去这里<br>Please take me here</div><div class="bigzh" id="showZh" lang="zh-CN"></div><div id="showEn"></div><button class="primary wide" data-act="close">Done</button></dialog>
 <dialog id="place" aria-label="Place details"></dialog>
 <dialog id="costs"><h2>Planned costs</h2><div id="costList"></div><p class="mute">Estimates, up to. Food and shopping are only counted if you add them.</p><button class="primary wide" data-act="close">Done</button></dialog>
+<dialog id="install"><h2>Add to home screen</h2><p class="mute">It opens like a normal app and works offline.</p><ol id="installSteps"></ol><button class="primary wide" id="installNow" data-act="installnow" hidden>Add it now</button><button class="wide" data-act="copysite"><i data-ic="copy"></i>Copy website address</button><button class="plain wide" data-act="close">Close</button></dialog>
 <dialog id="didi"><h2>Ride with Didi</h2><div id="didiZh" lang="zh-CN"></div><div class="mute" id="didiEn" style="text-align:center;margin:6px 0 8px"></div><ol><li><i data-ic="copy"></i><span id="didiCopied"></span></li><li><i data-ic="map-pin"></i><span>In Didi, check the pickup is where you are</span></li><li><i data-ic="search"></i><span>Tap the destination box, then press and hold to <b>Paste</b></span></li></ol><a class="btn primary wide" id="didiGo"><i data-ic="car-taxi-front"></i>Open Didi</a><button class="wide" data-act="copydidi"><i data-ic="copy"></i>Copy again</button><button class="plain wide" data-act="close">Close</button></dialog>
 <dialog id="plan"><div class="phead"><h2 id="planTitle"></h2><button data-act="close" aria-label="Close without saving"><i data-ic="x"></i></button></div><div class="pbody" id="planBody"></div><div class="pfoot"><button class="primary wide" data-act="savenight"><i data-ic="check"></i>Save this day</button></div></dialog>
 <div id="toast" role="status" hidden></div>
@@ -170,7 +173,7 @@ button.leg:first-of-type::before{height:20px}
 <script src="photos.js"></script>
 <script src="seed.js"></script>
 <script>
-const VERSION=11,KEY='trip-plan-v1',ACCESS='trip-access-v1',$=s=>document.querySelector(s);
+const VERSION=12,KEY='trip-plan-v1',ACCESS='trip-access-v1',$=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const valid=d=>d&&Array.isArray(d.days)&&d.days.every(x=>x&&typeof x.id==='string')&&Array.isArray(d.items)&&d.items.every(x=>x&&typeof x.title==='string')&&Array.isArray(d.checks)&&d.checks.every(x=>x&&typeof x.text==='string')&&typeof d.info==='string';
@@ -330,6 +333,15 @@ const photos=i=>{const t=(i.title+' '+(i.zh||'')),p=kind(i)==='hotel'?null:PHOTO
 const pic=i=>{const p=photos(i)[0];return art(artOf(i))+(p?`<img src="${p[0]}" alt="" loading="lazy" onerror="this.remove()">`:'')};
 const thumb=i=>{const p=photos(i)[0];return p?`<img src="${p[0]}" alt="">`:art(artOf(i))};
 const acts=i=>`<div class="acts"><button class="didi" data-act="didi" data-id="${esc(i.id)}">${ic('car-taxi-front')}Didi</button><a class="btn" href="${esc(go(i))}" ${OS==='web'?'target="_blank"':`data-web="${esc(go(i,'web'))}"`} rel="noopener">${ic('navigation')}Directions</a>${i.zh?`<button data-act="show" data-id="${esc(i.id)}">${ic('languages')}Show driver</button>`:''}</div>`;
+// Home screen install. Android can offer a button, iPhone needs the Share menu.
+let offer=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();offer=e;if($('#install').open)openInstall()});
+const installed=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const getApp=()=>installed()?'':`<button class="getapp" data-act="install">${ic('smartphone')}<span>Add to home screen<small>Opens like an app and works offline</small></span></button>`;
+function installSteps(ua=navigator.userAgent,os=OS){const inside=/GSA\/|MicroMessenger|FBAN|FBAV|Instagram|Line\/|; wv\)/.test(ua),code=access?`<li>${ic('check')}<span>Open the new icon while online. If it asks for a code, type <b>${access.code}</b></span></li>`:'',li=(i,t)=>`<li>${ic(i)}<span>${t}</span></li>`;
+ if(inside)return li('copy','Tap <b>Copy website address</b> below')+li('compass',`Open <b>${os==='ios'?'Safari':'Chrome'}</b>, paste it in the address bar and go`)+li('smartphone','Tap <b>Add to home screen</b> there and follow the steps');
+ if(os==='ios')return li('share',`Tap the <b>Share</b> button. ${/CriOS/.test(ua)?'In Chrome it is by the address bar':'In Safari it is in the toolbar, or inside the <b>...</b> menu'}`)+li('square-plus','Scroll down and tap <b>Add to Home Screen</b>, then <b>Add</b>')+code;
+ return li('ellipsis-vertical','Tap the browser <b>menu</b>, usually three dots')+li('square-plus','Tap <b>Add to Home screen</b> or <b>Install app</b>')+code}
+function openInstall(){$('#installSteps').innerHTML=installSteps();$('#installNow').hidden=!offer;if(!$('#install').open)$('#install').showModal()}
 const findPlace=id=>data?.items.find(x=>x.id===id)||catalog().find(x=>x.id===id);
 // Full-screen look at one place, with everything you can do there.
 function openPlace(i){const saved=data.items.includes(i),f=saved?facts(i):{stay:i.stay,todo:i.todo||[],tips:[]},ph=photos(i),on=saved&&i.day!=='ideas',l=on?items(i.day):[],n=l.indexOf(i),prev=l[n-1],next=l[n+1],m=$('#place');
@@ -412,9 +424,9 @@ function render(){
  $('#tabs').innerHTML=data.days.map(d=>`<button data-go="${esc(d.id)}" class="${d.id===current?'on':''}">${esc(d.label)}<b>${esc(String(d.date).split('/').pop())}</b>${ic(dayIcon(d))}</button>`).join('');
  document.querySelectorAll('#bar [data-view]').forEach(b=>b.classList.toggle('on',b.dataset.view===view));
  const d=data.days.find(x=>x.id===current),l=d?items(d.id):[],none=t=>`<div class="card mute">${t}</div>`;
- $('#main').innerHTML=view==='plan'?`<div class="dayhead"><h2>${esc(d.theme||d.label+' '+d.date)}<small>${esc(d.label)} ${esc(d.date)}</small></h2><button class="flip" data-act="prevday" aria-label="Previous day" ${d===data.days[0]?'disabled':''}>${ic('chevron-right')}</button><button data-act="nextday" aria-label="Next day" ${d===data.days.at(-1)?'disabled':''}>${ic('chevron-right')}</button></div><button class="change" data-act="plan">${ic('wand-sparkles')}${l.length?'Change this day':'Plan this day'}</button>${overview(d.id)}${l.map(card).join('')||none('Nothing planned yet. Tap Add to plan something.')}`
+ $('#main').innerHTML=view==='plan'?`${getApp()}<div class="dayhead"><h2>${esc(d.theme||d.label+' '+d.date)}<small>${esc(d.label)} ${esc(d.date)}</small></h2><button class="flip" data-act="prevday" aria-label="Previous day" ${d===data.days[0]?'disabled':''}>${ic('chevron-right')}</button><button data-act="nextday" aria-label="Next day" ${d===data.days.at(-1)?'disabled':''}>${ic('chevron-right')}</button></div><button class="change" data-act="plan">${ic('wand-sparkles')}${l.length?'Change this day':'Plan this day'}</button>${overview(d.id)}${l.map(card).join('')||none('Nothing planned yet. Tap Add to plan something.')}`
  :view==='ideas'?`<h2>Ideas<small>Places you might go. Tap Edit to put one on a day.</small></h2>${items('ideas').map(card).join('')||none('No ideas saved yet.')}${catalog().length?`<h2>Explore<small>Tap a place to look around or add it to a day.</small></h2><div class="explore">${catalog().filter(p=>!data.items.some(i=>i.zh===p.zh)).map(p=>`<button class="hero" data-act="place" data-id="${p.id}">${pic(p)}<span class="cap">${esc(p.title)}</span></button>`).join('')}</div>`:''}`
- :`<h2>Flights, hotel and contacts</h2><div class="card"><textarea id="info" rows="9" aria-label="Flights, hotel and contacts" style="margin:0">${esc(data.info)}</textarea></div><h2>Before you go</h2><div class="card">${data.checks.map((c,n)=>`<div class="check"><input type="checkbox" id="c${n}" data-check="${n}" ${c.done?'checked':''}><span><label for="c${n}" style="margin:0;font-size:16px;color:inherit">${esc(c.text)}</label></span><button data-act="uncheck" data-id="${n}" aria-label="Remove ${esc(c.text)}">×</button></div>`).join('')}<button class="wide" data-act="addcheck">Add to list</button></div><button class="wide" data-act="update">${ic('refresh-cw')}Check for app update</button><p class="mute" style="text-align:center">App version ${VERSION}</p>`;
+ :`<h2>Flights, hotel and contacts</h2><div class="card"><textarea id="info" rows="9" aria-label="Flights, hotel and contacts" style="margin:0">${esc(data.info)}</textarea></div><h2>Before you go</h2><div class="card">${data.checks.map((c,n)=>`<div class="check"><input type="checkbox" id="c${n}" data-check="${n}" ${c.done?'checked':''}><span><label for="c${n}" style="margin:0;font-size:16px;color:inherit">${esc(c.text)}</label></span><button data-act="uncheck" data-id="${n}" aria-label="Remove ${esc(c.text)}">×</button></div>`).join('')}<button class="wide" data-act="addcheck">Add to list</button></div>${getApp()}<button class="wide" data-act="update">${ic('refresh-cw')}Check for app update</button><p class="mute" style="text-align:center">App version ${VERSION}</p>`;
  drawMap()}
 function screen(welcome=!data){$('#welcome').hidden=!welcome;$('#app').hidden=welcome;$('#backBtn').hidden=!data;$('#startForm').hidden=true;$('#startBtn').hidden=!!data;if(!welcome){status(access?'Checking for changes...':'Saved on this phone');render();sync()}}
 function openEdit(i){editing=i?.id||null;const f=$('#form').elements;$('#formTitle').textContent=i?'Edit plan':'Add a plan';$('#del').hidden=!i;$('#more').open=!!i;
@@ -437,6 +449,9 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
   if(a==='addplace'){S.push({...draft.found[n],src:null});draft.find=null;draft.q='';draft.web=[];recalc()}}
  if(a==='new')openEdit();if(a==='edit')openEdit(i);if(a==='close')b.closest('dialog').close('cancel');
  if(a==='show'){$('#showZh').textContent=i.zh;$('#showEn').textContent=i.title;$('#show').showModal()}
+ if(a==='install')openInstall();
+ if(a==='installnow'&&offer){const o=offer;offer=null;await o.prompt();$('#install').close()}
+ if(a==='copysite'){const u=location.href.split(/[?#]/)[0];try{await navigator.clipboard.writeText(u);b.textContent='Copied'}catch{b.textContent=u}}
  if(a==='code')openCode();
  if(a==='update'){toast('Checking...');try{toast(await window.checkUpdate()?'Update found. The app will refresh by itself':'You have the newest version')}catch{toast('Could not check. Try again when online')}}
  if(a==='send'){const url=location.href.split(/[?#]/)[0]+'#'+access.code,text=`Our trip plan. Code: ${access.code}`;try{if(navigator.share)await navigator.share({title:data.title,text,url});else{await navigator.clipboard.writeText(text+' '+url);b.textContent='Copied. Paste it in a message'}}catch(x){if(x.name!=='AbortError')$('#codeHelp').textContent='Open '+url.split('#')[0]+' and type the code above.'}}
