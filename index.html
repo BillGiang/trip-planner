@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Trip Plan">
+<title>Trip Plan</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<style>
+:root{--bg:#f4f6f5;--card:#fff;--ink:#14201e;--mute:#5d6b68;--line:#dde4e2;--main:#0f766e;--soft:#d9f0ec;--warn:#a34a08}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1615;--card:#182321;--ink:#eaf2f0;--mute:#9db0ac;--line:#2b3a37;--main:#2a9d92;--soft:#1c3c38;--warn:#f2a65e}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,sans-serif;padding-bottom:calc(90px + env(safe-area-inset-bottom))}
+header{background:#0f766e;color:#fff;padding:calc(14px + env(safe-area-inset-top)) 16px 12px}
+header h1{margin:0;font-size:22px}header p{margin:2px 0 0;opacity:.9;font-size:14px}
+nav{position:sticky;top:0;z-index:5;display:flex;gap:8px;overflow-x:auto;padding:10px 12px;background:var(--bg);border-bottom:1px solid var(--line)}
+button,.btn{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:9px 13px;min-height:44px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+nav{scrollbar-width:none}nav::-webkit-scrollbar{display:none}nav button{flex:0 0 auto;flex-direction:column;line-height:1.15;font-size:14px}
+nav button.on,.primary{background:#0f766e;border-color:#0f766e;color:#fff}
+main{max-width:680px;margin:auto;padding:12px}
+section{margin:0 0 22px;scroll-margin-top:80px}
+h2{font-size:18px;margin:14px 2px 8px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+h2 small,.mute{color:var(--mute);font-weight:400;font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px;overflow-wrap:anywhere}
+.card.done{opacity:.55}.card.done .title{text-decoration:line-through}
+.top{display:flex;gap:10px;align-items:flex-start}
+.time{font-weight:700;color:var(--main);min-width:72px}
+.grow{flex:1;min-width:0}.title{font-weight:650}.zh{font-size:15px;color:var(--mute)}
+.travel{background:var(--soft);border-radius:9px;padding:7px 10px;margin:9px 0;font-size:14px}
+.note{font-size:14px;white-space:pre-line;margin:7px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.row>*{flex:1 1 auto;font-size:14px}
+input[type=checkbox]{width:24px;height:24px;accent-color:#0f766e;flex:none}
+.check{display:flex;gap:10px;align-items:center;padding:7px 0}.check span{flex:1}
+.check button{padding:4px 12px}
+.add{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:6;border-radius:28px;padding:14px 20px;box-shadow:0 4px 14px #0005}
+dialog{border:0;border-radius:18px;padding:18px;width:min(94vw,520px);max-height:90vh;overflow:auto;background:var(--card);color:var(--ink)}
+dialog::backdrop{background:#0009}
+label{display:block;font-size:14px;color:var(--mute);margin-bottom:10px}
+input:not([type=checkbox]),select,textarea{width:100%;font:16px system-ui;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);margin-top:3px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#show{width:96vw;text-align:center}#show .big{font-size:clamp(38px,13vw,76px);font-weight:700;line-height:1.2;margin:20px 0;overflow-wrap:anywhere}
+.danger{color:var(--warn)}
+</style>
+</head>
+<body>
+<header><h1 id="tripTitle"></h1><p id="summary"></p></header>
+<nav id="tabs" aria-label="Jump to section"></nav>
+<main id="main"></main>
+<button class="add primary" data-act="new">+ Add plan</button>
+
+<dialog id="edit"><form method="dialog" id="form">
+<h2 id="formTitle">Plan</h2>
+<label>Place or plan<input name="title" required maxlength="200"></label>
+<label>Chinese name or address (to show a driver)<input name="zh" maxlength="300"></label>
+<div class="two"><label>Day<select name="day"></select></label><label>Time<input name="time" type="time"></label></div>
+<label>How to get there<textarea name="travel" rows="2"></textarea></label>
+<label>Cost in yuan (use the high end)<input name="cost" type="number" min="0" step="any" inputmode="decimal"></label>
+<label>Notes, booking numbers<textarea name="note" rows="3"></textarea></label>
+<div class="row"><button type="button" data-act="close">Cancel</button><button type="button" class="danger" data-act="delete" id="del">Delete</button><button class="primary" value="save">Save</button></div>
+</form></dialog>
+
+<dialog id="show"><div class="mute">请带我去这里 (Please take me here)</div><div class="big" id="showZh"></div><div id="showEn"></div>
+<div class="row"><button data-act="copy">Copy</button><button class="primary" data-act="close">Close</button></div></dialog>
+<input type="file" id="file" accept="application/json,.json" hidden>
+
+<script src="seed.js"></script>
+<script>
+const KEY='trip-plan-v1',$=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const valid=d=>d&&Array.isArray(d.days)&&d.days.every(x=>x&&typeof x.id==='string')&&Array.isArray(d.items)&&d.items.every(x=>x&&typeof x.title==='string')&&Array.isArray(d.checks)&&d.checks.every(x=>x&&typeof x.text==='string')&&typeof d.info==='string';
+let data,editing=null;
+try{const d=JSON.parse(localStorage.getItem(KEY));if(valid(d))data=d}catch{}
+if(!data)data=structuredClone(SEED);
+data.items.forEach(i=>i.id=i.id||uid());
+function save(){try{localStorage.setItem(KEY,JSON.stringify(data))}catch{alert('Could not save on this phone. Use Backup now so you do not lose changes.')}}
+const t12=t=>{if(!t)return 'Any';const [h,m]=t.split(':');return `${h%12||12}:${m} ${h<12?'AM':'PM'}`};
+const pipe=async(b,s)=>new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(s)).arrayBuffer());
+async function pack(d){const b=await pipe(new TextEncoder().encode(JSON.stringify(d)),new CompressionStream('deflate-raw'));let s='';b.forEach(x=>s+=String.fromCharCode(x));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+async function unpack(t){const s=atob(t.replace(/-/g,'+').replace(/_/g,'/'));const d=JSON.parse(new TextDecoder().decode(await pipe(Uint8Array.from(s,c=>c.charCodeAt(0)),new DecompressionStream('deflate-raw'))));if(!valid(d))throw 0;return d}
+async function importPlan(text){const m=String(text).match(/#plan=([\w-]+)/);if(!m){alert('No trip plan found in that link.');return}
+ try{const d=await unpack(m[1]);if(data.items.length&&!confirm('Replace the plan on this phone with the shared plan?'))return;data=d;data.items.forEach(i=>i.id=i.id||uid());save();render()}catch{alert('That plan link is incomplete or damaged. Ask for it again.')}}
+const amap=i=>'https://uri.amap.com/search?keyword='+encodeURIComponent(i.zh||i.title)+'&city=530100&callnative=1';
+const items=day=>data.items.filter(i=>i.day===day).sort((a,b)=>(a.time||'99').localeCompare(b.time||'99'));
+const sum=l=>l.reduce((n,i)=>n+(Number(i.cost)||0),0);
+function card(i){return `<article class="card ${i.done?'done':''}"><div class="top"><input type="checkbox" data-done="${esc(i.id)}" ${i.done?'checked':''} aria-label="Done: ${esc(i.title)}"><div class="time">${esc(t12(i.time))}</div><div class="grow"><div class="title">${esc(i.title)}</div>${i.zh?`<div class="zh" lang="zh-CN">${esc(i.zh)}</div>`:''}</div>${Number(i.cost)?`<div class="mute">¥${esc(i.cost)}</div>`:''}</div>${i.travel?`<div class="travel"><b>Getting there:</b> ${esc(i.travel)}</div>`:''}${i.note?`<div class="note">${esc(i.note)}</div>`:''}<div class="row">${i.zh?`<button data-act="show" data-id="${esc(i.id)}">Show driver</button>`:''}<a class="btn" href="${esc(amap(i))}" target="_blank" rel="noopener">Amap</a><button data-act="edit" data-id="${esc(i.id)}">Edit</button></div></article>`}
+function render(){
+ $('#tripTitle').textContent=data.title||'Trip Plan';
+ const planned=data.items.filter(i=>i.day!=='ideas');
+ $('#summary').textContent=`${planned.filter(i=>i.done).length} of ${planned.length} done, budget up to ¥${sum(planned)}`;
+ $('#tabs').innerHTML=data.days.map(d=>`<button data-go="${esc(d.id)}"><b>${esc(d.label)}</b>${esc(d.date)}</button>`).join('')+'<button data-go="ideas"><b>Ideas</b>saved</button><button data-go="info"><b>Info</b>and list</button>';
+ $('#main').innerHTML=data.days.map(d=>{const l=items(d.id);return `<section id="s-${esc(d.id)}"><h2>${esc(d.label)} ${esc(d.date)}<small>${esc(d.theme)}${sum(l)?', ¥'+sum(l):''}</small></h2>${l.map(card).join('')||'<p class="mute">Nothing planned yet.</p>'}</section>`}).join('')
+ +`<section id="s-ideas"><h2>Ideas<small>not scheduled</small></h2>${items('ideas').map(card).join('')||'<p class="mute">No saved ideas.</p>'}</section>
+ <section id="s-info"><h2>Key info</h2><div class="card"><label>Flights, hotel, contacts<textarea id="info" rows="8">${esc(data.info)}</textarea></label></div>
+ <h2>Checklist</h2><div class="card">${data.checks.map((c,n)=>`<div class="check"><input type="checkbox" data-check="${n}" ${c.done?'checked':''} aria-label="${esc(c.text)}"><span>${esc(c.text)}</span><button data-act="uncheck" data-id="${n}" aria-label="Remove ${esc(c.text)}">×</button></div>`).join('')}<div class="row"><button data-act="addcheck">Add checklist item</button></div></div>
+ <h2>Share</h2><div class="card"><p class="mute">Send the plan to another phone. Changes do not sync by themselves, so share again after editing.</p><div class="row"><button class="primary" data-act="share">Share plan</button><button data-act="paste">Paste plan link</button></div></div>
+ <h2>Backup</h2><div class="card"><p class="mute">Your plan is saved only on this phone. Back it up after big changes.</p><div class="row"><button data-act="backup">Backup</button><button data-act="restore">Restore</button></div></div></section>`;
+ spy();
+}
+function openEdit(i){editing=i||null;const f=$('#form').elements;$('#formTitle').textContent=i?'Edit plan':'Add plan';$('#del').hidden=!i;
+ f.day.innerHTML=data.days.map(d=>`<option value="${esc(d.id)}">${esc(d.label)} ${esc(d.date)}</option>`).join('')+'<option value="ideas">Ideas</option>';
+ for(const k of ['title','zh','time','travel','cost','note'])f[k].value=i?.[k]??'';f.day.value=i?.day||current||data.days[0].id;$('#edit').showModal()}
+let current=null;
+function spy(){let c=data.days[0]?.id;document.querySelectorAll('main section').forEach(s=>{if(s.getBoundingClientRect().top<130)c=s.id.slice(2)});current=c==='info'?'ideas':c;document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.go===c))}
+addEventListener('scroll',spy,{passive:true});
+document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.go){$('#s-'+b.dataset.go).scrollIntoView({behavior:'smooth'});return}
+ const a=b.dataset.act,i=data.items.find(x=>x.id===b.dataset.id);
+ if(a==='new')openEdit();if(a==='edit')openEdit(i);if(a==='close')b.closest('dialog').close('cancel');
+ if(a==='show'){$('#showZh').textContent=i.zh;$('#showEn').textContent=i.title;$('#show').showModal()}
+ if(a==='copy'){try{await navigator.clipboard.writeText($('#showZh').textContent);b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1200)}catch{alert('Press and hold the text to copy it.')}}
+ if(a==='delete'&&confirm('Delete this plan?')){data.items=data.items.filter(x=>x!==editing);save();$('#edit').close('cancel');render()}
+ if(a==='addcheck'){const t=prompt('Checklist item');if(t?.trim()){data.checks.push({text:t.trim(),done:false});save();render()}}
+ if(a==='uncheck'){data.checks.splice(+b.dataset.id,1);save();render()}
+ if(a==='backup'){const u=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'})),l=document.createElement('a');l.href=u;l.download='trip-plan-backup.json';l.click();setTimeout(()=>URL.revokeObjectURL(u),5000)}
+ if(a==='share'){const url=location.href.split(/[?#]/)[0]+'#plan='+await pack(data);try{if(navigator.share)await navigator.share({title:data.title,url});else{await navigator.clipboard.writeText(url);alert('Plan link copied.')}}catch(x){if(x.name!=='AbortError')prompt('Copy this link',url)}}
+ if(a==='paste'){const t=prompt('Paste the plan link you were sent');if(t)importPlan(t)}
+ if(a==='restore')$('#file').click();
+});
+$('#form').addEventListener('submit',e=>{if(e.submitter?.value!=='save')return;const v=Object.fromEntries(new FormData(e.target));v.title=v.title.trim();if(!v.title){e.preventDefault();return}
+ v.cost=v.cost===''?'':Number(v.cost);if(editing)Object.assign(editing,v);else data.items.push({id:uid(),done:false,...v});save();render()});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset.done){data.items.find(i=>i.id===t.dataset.done).done=t.checked;save();render()}if(t.dataset.check){data.checks[+t.dataset.check].done=t.checked;save()}});
+document.addEventListener('input',e=>{if(e.target.id==='info'){data.info=e.target.value;save()}});
+$('#file').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const d=JSON.parse(await f.text());if(!valid(d))throw 0;if(confirm('Replace the plan on this phone with this backup?')){data=d;data.items.forEach(i=>i.id=i.id||uid());save();render()}}catch{alert('That file is not a valid trip backup.')}});
+render();
+async function fromHash(){if(location.hash.startsWith('#plan=')){const h=location.hash;history.replaceState(null,'',location.pathname);await importPlan(h)}}
+addEventListener('hashchange',fromHash);fromHash();
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js');
+navigator.storage?.persist?.();
+</script>
+</body>
+</html>
