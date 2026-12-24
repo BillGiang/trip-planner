@@ -1,5 +1,5 @@
-const CACHE = 'trip-planner-v15';
-const FILES = ['./', 'index.html', 'seed.js', 'icons.js', 'places.js', 'art.js', 'photos.js', 'manifest.webmanifest', 'icon.png', 'leaflet.js', 'leaflet.css'];
+const CACHE = 'trip-planner-v16';
+const FILES = ['./', 'index.html', 'seed.js', 'icons.js', 'places.js', 'art.js', 'photos.js', 'manifest.webmanifest', 'icon.png', 'leaflet.js', 'leaflet.css', 'kunming-map.json'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => Promise.all(FILES.map(async f => {

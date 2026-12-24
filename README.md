@@ -16,6 +16,7 @@ A phone-first trip planner that keeps a whole trip on one clear page. It works o
 - **AI day planner:** pick a mood, get an evening plan, edit it, then save. A built-in place list takes over if the AI cannot be reached
 - **Sync without accounts:** edits from both phones merge item by item
 - **Light and dark mode:** follows the phone, or switch it with one tap
+- **Where am I:** live position with distance and direction to the next stop and hotel, over a stored city map that works with no signal
 - **Offline:** plans, photos and map areas already viewed stay available
 - **Made for getting around in China:** opens Amap directions, copies the Chinese destination for Didi, and shows a large "take me here" card for drivers
 

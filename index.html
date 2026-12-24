@@ -138,6 +138,12 @@ button.leg::before,button.leg::after{content:'';position:absolute;left:50%;heigh
 .getapp{width:100%;justify-content:flex-start;text-align:left;gap:12px;padding:12px 14px;margin:4px 0 14px;border-radius:16px}.getapp .ic{margin:0;width:26px;height:26px;flex:none}.getapp small{display:block;font-weight:400}
 #install ol{list-style:none;padding:0;margin:0}#install li{display:flex;gap:14px;align-items:center;padding:11px 0}#install li .ic{margin:0;width:30px;height:30px;color:var(--main);flex:none}
 .hbtns{display:flex;gap:8px;flex:none}#themeBtn{width:44px;padding:0}#themeBtn .ic{margin:0;width:21px;height:21px}
+#mapbox{position:relative}#locBtn{position:absolute;z-index:3;left:10px;bottom:10px;background:var(--card);box-shadow:0 2px 10px #0005;border-radius:22px;padding:8px 14px 8px 11px}#locBtn .ic{width:21px;height:21px}#locBtn.on{background:#2563eb;color:#fff}
+.medot{border-radius:50%;background:#2563eb;border:3px solid #fff;box-shadow:0 0 0 2px #2563eb55,0 2px 8px #0006}@media(prefers-reduced-motion:no-preference){.medot::after{content:'';position:absolute;inset:-3px;border-radius:50%;background:#2563eb66;animation:me 2s ease-out infinite;z-index:-1}}@keyframes me{to{transform:scale(3);opacity:0}}
+.stn{font:600 11px system-ui;color:#5b2168;white-space:nowrap;text-shadow:0 0 3px #fff,0 0 3px #fff;width:auto!important;height:auto!important}.stn::before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:#a21caf;margin-right:3px}
+.rdn{font:500 12px system-ui;color:#4b5a57;white-space:nowrap;text-shadow:0 0 3px #fff,0 0 3px #fff;width:auto!important;height:auto!important}
+#here{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px;margin:2px 0 14px}.herehead{display:flex;align-items:center;gap:8px;font-size:14px}.herehead span{flex:1}.herehead button{background:none;min-height:44px;padding:0 6px;font-size:14px}
+.hererow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;justify-content:flex-start;background:var(--bg);color:var(--ink);margin-top:8px;padding:10px 12px;border-radius:14px}.hererow .arrow{flex:none;width:44px;height:44px;border-radius:50%;background:#2563eb;color:#fff;display:flex;align-items:center;justify-content:center}.hererow .arrow .ic{margin:0;width:24px;height:24px;transform:rotate(calc(var(--turn)*1deg))}.hererow .grow small{display:block;font-weight:400;color:var(--mute);font-size:13px}.hererow b{font-size:17px;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -151,7 +157,7 @@ button.leg::before,button.leg::after{content:'';position:absolute;left:50%;heigh
 <div id="app" hidden>
  <header><div><h1 id="tripTitle"></h1><div id="status" role="status"></div></div><div class="hbtns"><button data-act="theme" id="themeBtn"></button><button data-act="code" id="codeBtn"><i data-ic="share-2"></i>Share</button></div></header>
  <div id="days"><nav id="tabs" aria-label="Days"></nav></div>
- <div id="mapwrap" hidden><div id="map" aria-label="Map of the day"></div><div id="legend"></div></div>
+ <div id="mapwrap" hidden><div id="mapbox"><div id="map" aria-label="Map of the day"></div><button id="locBtn" data-act="locate"><i data-ic="locate-fixed"></i>Where am I?</button></div><div id="legend"></div><div id="here" role="status" hidden></div></div>
  <main id="main"></main>
  <div id="bar"><button data-view="plan"><i data-ic="calendar-days"></i>Plan</button><button data-view="ideas"><i data-ic="lightbulb"></i>Ideas</button><button data-view="info"><i data-ic="info"></i>Info</button><button class="primary" data-act="new"><i data-ic="plus"></i>Add</button></div>
 </div>
@@ -185,7 +191,7 @@ button.leg::before,button.leg::after{content:'';position:absolute;left:50%;heigh
 <script src="photos.js"></script>
 <script src="seed.js"></script>
 <script>
-const VERSION=15,KEY='trip-plan-v1',ACCESS='trip-access-v1',$=s=>document.querySelector(s);
+const VERSION=16,KEY='trip-plan-v1',ACCESS='trip-access-v1',$=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const valid=d=>d&&Array.isArray(d.days)&&d.days.every(x=>x&&typeof x.id==='string')&&Array.isArray(d.items)&&d.items.every(x=>x&&typeof x.title==='string')&&Array.isArray(d.checks)&&d.checks.every(x=>x&&typeof x.text==='string')&&typeof d.info==='string';
@@ -275,8 +281,8 @@ async function findRoad(leg){const k=legKey(leg.from,leg.to);if(asked.has(k)||(l
   if(r.routes?.[0]&&k===legKey(leg.from,leg.to)){leg.to.segs=[{mode:'car',path:r.routes[0].geometry}];leg.to.segKey=k;save();drawMap(false)}}catch{asked.delete(k)}}
 function drawMap(fit=true){
  const day=view==='plan'&&data.days.find(d=>d.id===current),pts=day?items(day.id).filter(located):[];
- $('#mapwrap').hidden=!pts.length;if(!pts.length)return;
- if(!map){map=L.map('map',{zoomControl:false});map.attributionControl.setPrefix(false);tiles().addTo(map);layer=L.featureGroup().addTo(map)}
+ const mapOn=pts.length||day&&me.on;$('#mapwrap').hidden=!mapOn;if(!mapOn)return;
+ if(!map){map=L.map('map',{zoomControl:false});map.attributionControl.setPrefix(false);offlineMap();tiles().addTo(map);layer=L.featureGroup().addTo(map);map.setView(located(data.base)?data.base:[25.04,102.71],12)}
  map.invalidateSize();layer.clearLayers();const used=new Set(),nums=numbers(day.id),legs=dayLegs(day.id);let focus=null;
  for(const g of legs){const known=g.to.segKey===legKey(g.from,g.to)&&Array.isArray(g.to.segs),segs=known?g.to.segs:[{mode:g.to.mode||'car',straight:true}];if(!known)findRoad(g);
   const dim=selected&&selected!==g.to.id,grp=L.featureGroup();
@@ -288,7 +294,7 @@ function drawMap(fit=true){
  for(const i of pts){if(isHome(i)&&legs.length)continue;L.marker([i.lat,i.lng],{icon:pin(nums[i.id],(isHome(i)?'home':'')+(selected===i.id?' sel':''),selected===i.id?36:30),title:i.title,zIndexOffset:selected===i.id?900:500}).on('click',()=>openPlace(i)).addTo(layer)}
  $('#legend').innerHTML=[...used].map(m=>`<span><i style="background:${mode(m)[1]}"></i>${esc(mode(m)[0])}</span>`).join('')+`${selected?'<button data-act="allroute">Whole day</button>':''}<button data-act="big">${$('#mapwrap').classList.contains('big')?'Smaller map':'Bigger map'}</button>`;
  if(fit){const b=(focus||layer).getBounds();if(b.isValid())map.fitBounds(b,{padding:[34,34],maxZoom:15})}
-}
+ showMe()}
 
 function select(id,toCard){selected=id;document.querySelectorAll('article').forEach(a=>a.classList.toggle('sel',a.dataset.card===id));drawMap();if(toCard)document.querySelector('article.sel')?.scrollIntoView({block:'center',behavior:'smooth'});else scrollTo({top:0,behavior:'smooth'})}
 function showPicked(){$('#pickBtn').textContent=picked?'Place is on the map. Tap to change':'Set place on map'}
@@ -347,6 +353,41 @@ const thumb=i=>{const p=photos(i)[0];return p?`<img src="${p[0]}" alt="">`:art(a
 const acts=i=>`<div class="acts"><button class="didi" data-act="didi" data-id="${esc(i.id)}">${ic('car-taxi-front')}Didi</button><a class="btn" href="${esc(go(i))}" ${OS==='web'?'target="_blank"':`data-web="${esc(go(i,'web'))}"`} rel="noopener">${ic('navigation')}Directions</a>${i.zh?`<button data-act="show" data-id="${esc(i.id)}">${ic('languages')}Show driver</button>`:''}</div>`;
 function showTheme(){const dark=theme()==='dark';document.documentElement.dataset.theme=dark?'dark':'light';$('#themeBtn').innerHTML=ic(dark?'sun':'moon');$('#themeBtn').setAttribute('aria-label',dark?'Switch to light mode':'Switch to dark mode')}
 sysDark.addEventListener('change',showTheme);
+// A simple stored map sits under the online one, so streets still show with no signal.
+async function offlineMap(){if(data.city!==PLACES.city)return;const m=map;try{const d=await(await fetch('kunming-map.json')).json(),p=m.createPane('stored');p.style.zIndex=150;p.style.pointerEvents='none';
+ const cv=L.canvas({pane:'stored',padding:.3}),base={renderer:cv,pane:'stored',interactive:false},line=(l,o)=>l.length&&L.polyline(l.map(decode),{...base,...o}).addTo(m),fill=(l,c)=>{for(const x of l)L.polygon(decode(x),{...base,stroke:false,fillColor:c,fillOpacity:1}).addTo(m)};
+ fill(d.parks,'#cfe5cf');fill(d.water,'#a9d2e8');line(d.rivers,{color:'#a9d2e8',weight:2});
+ const small=L.polyline(d.small.map(decode),{...base,color:'#fff',weight:2});line(d.mid,{color:'#fff',weight:3.5});line(d.big,{color:'#f3c77a',weight:4});
+ const names=L.layerGroup(d.stations.map(([n,a,b])=>L.marker([a,b],{pane:'stored',interactive:false,keyboard:false,icon:L.divIcon({className:'stn',html:esc(n),iconAnchor:[4,8]})})));
+ const roads=L.layerGroup((d.roads||[]).map(([n,a,b])=>L.marker([a,b],{pane:'stored',interactive:false,keyboard:false,icon:L.divIcon({className:'rdn',html:esc(n),iconAnchor:[22,8]})})));
+ const zoom=()=>{const z=m.getZoom();z>=15?roads.addTo(m):roads.remove();z>=13?small.addTo(m):small.remove();z>=13?names.addTo(m):names.remove()};m.on('zoomend',zoom);zoom()}catch{}}
+
+// Where am I. The position stays on this phone and is never saved or sent.
+const me={on:false,pos:null,acc:0,head:null,watch:null,mark:null,ring:null,fresh:false};
+const far=k=>k<1?Math.max(10,Math.round(k*100)*10)+' m':k<20?k.toFixed(1)+' km':Math.round(k).toLocaleString()+' km';
+function globe(a,b){const R=Math.PI/180,x=Math.sin((b.lat-a.lat)*R/2)**2+Math.cos(a.lat*R)*Math.cos(b.lat*R)*Math.sin((b.lng-a.lng)*R/2)**2;return 12742*Math.asin(Math.sqrt(x))}
+function bearing(a,b){const R=Math.PI/180,y=Math.sin((b.lng-a.lng)*R)*Math.cos(b.lat*R),x=Math.cos(a.lat*R)*Math.sin(b.lat*R)-Math.sin(a.lat*R)*Math.cos(b.lat*R)*Math.cos((b.lng-a.lng)*R);return(Math.atan2(y,x)/R+360)%360}
+const compass=d=>['north','northeast','east','southeast','south','southwest','west','northwest'][Math.round(d/45)%8];
+function nextStop(now=new Date()){const l=items(current).filter(i=>located(i)&&!isHome(i)&&!i.done),d=data.days.find(x=>x.id===current),today=d?.date===(now.getMonth()+1)+'/'+now.getDate(),m=now.getHours()*60+now.getMinutes();return today?l.find(i=>!i.time||mins(i.time)+(facts(i).stay||60)>m):l[0]}
+function hereRow(label,i){const k=globe(me.pos,i),b=bearing(me.pos,i);if(k<.06)return `<div class="hererow"><span class="arrow" style="--turn:0">${ic('check')}</span><span class="grow">${esc(i.title)}<small>${label}</small></span><b>You're here</b></div>`;
+ return `<a class="btn hererow" href="${esc(go(i))}" ${OS==='web'?'target="_blank"':`data-web="${esc(go(i,'web'))}"`} rel="noopener"><span class="arrow" data-b="${b}" style="--turn:${b-(me.head??0)}">${ic('navigation-2')}</span><span class="grow">${esc(i.title)}<small>${label} · ${compass(b)}</small></span><b>${far(k)}</b></a>`}
+function showMe(){const b=$('#locBtn');b.classList.toggle('on',me.on);b.innerHTML=ic('locate-fixed')+(me.on?me.pos?'Center on me':'Finding you...':'Where am I?');const box=$('#here');box.hidden=!me.on;
+ if(!me.on){me.mark?.remove();me.ring?.remove();me.mark=me.ring=null;return}
+ const top=t=>`<div class="herehead"><span>${t}</span><button data-act="unlocate">Stop</button></div>`;if(!me.pos){box.innerHTML=top('Finding you. It is quicker outside or near a window.');return}
+ if(map&&!$('#mapwrap').hidden){const p=[me.pos.lat,me.pos.lng];if(!me.mark){me.ring=L.circle(p,{radius:me.acc,color:'#2563eb',weight:1,fillOpacity:.12,interactive:false}).addTo(map);me.mark=L.marker(p,{icon:L.divIcon({className:'medot',iconSize:[22,22]}),zIndexOffset:2000,title:'You are here'}).addTo(map)}me.mark.setLatLng(p);me.ring.setLatLng(p).setRadius(Math.min(me.acc,3000))}
+ const n=nextStop(),h=located(data.base)?data.base:null,near=[n,h].filter(Boolean).map(x=>globe(me.pos,x)),away=near.length&&Math.min(...near)>150;
+ box.innerHTML=top(away?`<b>You are not in the area yet.</b> You are ${far(Math.min(...near))} away.`:`<b>You are here</b>, within about ${far(me.acc/1000)}${me.acc>300?'. Go outside for a better fix':''}`)+(away?'':(n?hereRow('Next stop',n):'')+(h?hereRow('Hotel',h):'')+`<p class="mute" style="margin:8px 0 0;font-size:13px">Tap a place for directions. Distances are straight lines. ${me.head==null?'Arrows point as if north is up.':'Arrows turn with your phone.'}</p>`);
+ if(me.fresh){me.fresh=false;centerMe(away?null:n||h)}}
+function centerMe(to){if(!map||!me.pos)return;const p=[me.pos.lat,me.pos.lng];if(to&&globe(me.pos,to)<40)map.fitBounds([p,[to.lat,to.lng]],{padding:[44,44],maxZoom:16});else map.setView(p,to===null?11:15)}
+function turned(e){const v=e.webkitCompassHeading??(e.absolute&&e.alpha!=null?360-e.alpha:null);if(v==null||!me.on)return;const first=me.head==null;me.head=(v+(screen_()||0))%360;if(first)showMe();else document.querySelectorAll('#here .arrow[data-b]').forEach(x=>x.style.setProperty('--turn',x.dataset.b-me.head))}
+const screen_=()=>window.screen.orientation?.angle||0;
+function watchMe(){if(me.watch!=null||!me.on)return;me.watch=navigator.geolocation.watchPosition(p=>{if(!me.on)return;const first=!me.pos;me.pos={lat:p.coords.latitude,lng:p.coords.longitude};me.acc=p.coords.accuracy||50;if(first)me.fresh=true;showMe()},e=>{if(!me.on)return;if(e.code===1){stopMe();toast(OS==='ios'?'Location is off. Turn it on in Settings, Privacy, Location Services, for this app or Safari':'Location is blocked. Allow it for this site in your browser settings')}else if(!me.pos)$('#here .herehead span').textContent='No GPS signal yet. Step outside and wait a moment.'},{enableHighAccuracy:true,maximumAge:5000,timeout:20000})}
+function pauseMe(){if(me.watch!=null)navigator.geolocation.clearWatch(me.watch);me.watch=null}
+function stopMe(){pauseMe();me.on=false;me.pos=null;me.head=null;removeEventListener('deviceorientation',turned);removeEventListener('deviceorientationabsolute',turned);showMe()}
+function locate(){if(me.on){if(me.pos)centerMe();return}if(!navigator.geolocation){toast('This phone cannot share its location with the app');return}
+ me.on=true;showMe();watchMe();const listen=()=>{addEventListener('deviceorientationabsolute',turned);addEventListener('deviceorientation',turned)},D=window.DeviceOrientationEvent;
+ if(D?.requestPermission)D.requestPermission().then(x=>{if(x==='granted'&&me.on)listen()}).catch(()=>{});else listen()}
+document.addEventListener('visibilitychange',()=>{document.hidden?pauseMe():watchMe()});
 // Home screen install. Android can offer a button, iPhone needs the Share menu.
 let offer=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();offer=e;if($('#install').open)openInstall()});
 const installed=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
@@ -464,6 +505,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
  if(a==='new')openEdit();if(a==='edit')openEdit(i);if(a==='close')b.closest('dialog').close('cancel');
  if(a==='show'){$('#showZh').textContent=i.zh;$('#showEn').textContent=i.title;$('#show').showModal()}
  if(a==='theme'){try{localStorage.setItem('trip-theme',theme()==='dark'?'light':'dark')}catch{}showTheme()}
+ if(a==='locate')locate();if(a==='unlocate')stopMe();
  if(a==='install')openInstall();
  if(a==='installnow'&&offer){const o=offer;offer=null;await o.prompt();$('#install').close()}
  if(a==='copysite'){const u=location.href.split(/[?#]/)[0];try{await navigator.clipboard.writeText(u);b.textContent='Copied'}catch{b.textContent=u}}
