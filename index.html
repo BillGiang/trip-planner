@@ -62,6 +62,23 @@ input:not([type=checkbox]),select,textarea{width:100%;font:16px system-ui;paddin
 #welcome{max-width:400px;margin:auto;padding:calc(9vh + env(safe-area-inset-top)) 24px 30px;text-align:center}#welcome img{width:76px;border-radius:20px}#welcome h1{font-size:30px;margin:16px 0 6px}
 #welcome form{margin-top:26px}#code{font:700 38px ui-monospace,monospace;text-align:center;letter-spacing:8px;padding:14px 0 14px 8px;height:76px;border-width:2px;background:var(--card)}#code:focus{outline:0;border-color:var(--main)}
 #msg{min-height:44px;margin:10px 0 0;color:var(--mute)}#msg.bad{color:var(--warn)}#startForm{text-align:left}
+.ic{width:1.2em;height:1.2em;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.22em}
+button .ic,.btn .ic{margin-right:7px}.pin .ic,.num .ic{margin:0;width:16px;height:16px}
+#bar button{flex-direction:column;font-size:12px;gap:2px;padding:4px}#bar .ic{margin:0;width:22px;height:22px}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 10px}.fact{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 6px;text-align:center;font-size:12px;color:var(--mute)}.fact .ic{color:var(--main);width:20px;height:20px}.fact b{display:block;font-size:16px;color:var(--ink);white-space:nowrap}
+.tl{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 14px 12px;margin-bottom:16px}
+.tlbar{display:flex;height:46px;gap:2px}.tlbar button{min-width:0;min-height:0;height:100%;padding:0;border-radius:8px;overflow:hidden;flex:1 1 0;color:#fff}.tlbar .ic{margin:0;width:16px;height:16px}
+.tlbar .go{background:none;color:var(--leg);position:relative}.tlbar .go::after{content:'';position:absolute;left:0;right:0;bottom:4px;height:5px;border-radius:3px;background:var(--leg)}.tlbar .go .ic{margin-bottom:8px}
+.tlbar .stay{background:#0f766e;flex-direction:column;gap:1px;font-size:11px;line-height:1.1}.tlbar .free{background:repeating-linear-gradient(135deg,var(--soft) 0 6px,transparent 6px 11px);color:var(--main);font-size:11px;border:1px solid var(--line)}
+.tlbar .sel{box-shadow:inset 0 0 0 3px #c2410c}
+.ticks{position:relative;height:18px;font-size:11px;color:var(--mute);margin-top:4px}.ticks span{position:absolute;transform:translateX(-50%);white-space:nowrap}.ticks span::before{content:'';display:block;width:1px;height:4px;background:var(--mute);margin:auto}
+.tlkey{display:flex;gap:14px;justify-content:center;font-size:12px;color:var(--mute);margin-top:6px}.tlkey i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:5px;vertical-align:-1px;background:#0f766e}.tlkey .k2{height:5px;border-radius:3px;vertical-align:2px;background:#2563eb}.tlkey .k3{background:repeating-linear-gradient(135deg,var(--main) 0 2px,var(--soft) 2px 5px)}
+.leg{align-items:flex-start;margin:0 4px 12px 14px;padding:4px 0 4px 14px}.legic{flex:none;width:36px;height:36px;border-radius:50%;background:var(--leg);color:#fff;display:flex;align-items:center;justify-content:center}.legic .ic{width:19px;height:19px}
+.chips{display:flex;flex-wrap:wrap;gap:4px 14px;color:var(--ink);font-weight:600;font-size:15px}.chips .ic{color:var(--mute);margin-right:5px;width:16px;height:16px}.legtxt{margin-top:2px}
+.ring{flex:none;width:64px;height:64px;position:relative;text-align:center;color:var(--ink)}.ring svg{position:absolute;inset:0;transform:rotate(-90deg)}.ring b{display:block;font-size:18px;line-height:18px;padding-top:15px}.ring span{display:block;font-size:11px;line-height:12px;color:var(--mute)}
+.kind{color:var(--main);margin-right:6px}.todo{list-style:none;margin:12px 0 0;padding:0}.todo li{display:flex;gap:10px;padding:5px 0;font-size:15px}.todo .ic{color:var(--main);margin-top:2px}
+.tip{display:flex;gap:10px;background:var(--soft);border-radius:12px;padding:10px 12px;margin-top:12px;font-size:14px;white-space:pre-line}.tip .ic{color:var(--main);margin-top:1px}
+.foot{display:flex;justify-content:space-between;align-items:center;margin-top:8px}.foot .donebox{margin:0}.foot .edit{margin:0}
 </style>
 </head>
 <body>
@@ -73,17 +90,18 @@ input:not([type=checkbox]),select,textarea{width:100%;font:16px system-ui;paddin
  <form id="startForm" hidden><label>Trip name<input name="title" required maxlength="60"></label><div class="two"><label>First day<input name="from" type="date" required></label><label>Last day<input name="to" type="date" required></label></div><button class="primary wide">Create trip</button></form>
 </div>
 <div id="app" hidden>
- <header><div><h1 id="tripTitle"></h1><div id="status" role="status"></div></div><button data-act="code" id="codeBtn">Share</button></header>
+ <header><div><h1 id="tripTitle"></h1><div id="status" role="status"></div></div><button data-act="code" id="codeBtn"><i data-ic="share-2"></i>Share</button></header>
  <div id="days"><nav id="tabs" aria-label="Days"></nav></div>
  <div id="mapwrap" hidden><div id="map" aria-label="Map of the day"></div><div id="legend"></div></div>
  <main id="main"></main>
- <div id="bar"><button data-view="plan">Plan</button><button data-view="ideas">Ideas</button><button data-view="info">Info</button><button class="primary" data-act="new">+ Add</button></div>
+ <div id="bar"><button data-view="plan"><i data-ic="calendar-days"></i>Plan</button><button data-view="ideas"><i data-ic="lightbulb"></i>Ideas</button><button data-view="info"><i data-ic="info"></i>Info</button><button class="primary" data-act="new"><i data-ic="plus"></i>Add</button></div>
 </div>
 
 <dialog id="edit"><form method="dialog" id="form"><h2 id="formTitle"></h2>
 <label>Where are you going?<input name="title" required maxlength="200"></label>
 <div class="two"><label>Day<select name="day"></select></label><label>Time<input name="time" type="time"></label></div>
-<label>Travel by<select name="mode"></select></label>
+<div class="two"><label>Type of place<select name="kind"></select></label><label>Time there (minutes)<input name="stay" type="number" min="0" max="1440" inputmode="numeric" placeholder="60"></label></div>
+<div class="two"><label>Travel by<select name="mode"></select></label><label>Travel time (minutes)<input name="ride" type="number" min="0" max="1440" inputmode="numeric" placeholder="20"></label></div>
 <button type="button" data-act="pick" id="pickBtn" style="width:100%"></button><div id="pick" hidden></div>
 <details id="more"><summary>More details</summary>
 <label>Chinese name or address<input name="zh" maxlength="300"></label>
@@ -96,6 +114,7 @@ input:not([type=checkbox]),select,textarea{width:100%;font:16px system-ui;paddin
 <dialog id="codeBox"><h2>Your trip code</h2><div class="bigcode" id="codeText"></div><div class="mute" id="codeHelp"></div><button class="primary wide" data-act="send" id="sendBtn">Send to someone</button><button class="wide" data-act="close">Done</button><button class="plain wide" data-act="other">Open a different code</button></dialog>
 
 <script src="leaflet.js"></script>
+<script src="icons.js"></script>
 <script src="seed.js"></script>
 <script>
 const KEY='trip-plan-v1',ACCESS='trip-access-v1',$=s=>document.querySelector(s);
@@ -180,7 +199,7 @@ function numbers(day){let n=0;const o={};for(const i of items(day))if(located(i)
 
 let map,layer,picker,pickMark,picked=null,selected=null;const asked=new Set();
 const tiles=()=>L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,crossOrigin:true,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'});
-const pin=(txt,cls,size=30)=>L.divIcon({className:'pin '+cls,html:String(txt),iconSize:[size,size]});
+const pin=(txt,cls,size=30)=>L.divIcon({className:'pin '+cls,html:txt==='H'?ic('bed-double'):String(txt),iconSize:[size,size]});
 async function findRoad(leg){const k=legKey(leg.from,leg.to);if(asked.has(k)||(leg.to.mode||'car')!=='car')return;asked.add(k);
  try{const r=await(await fetch(`https://router.project-osrm.org/route/v1/driving/${leg.from.lng},${leg.from.lat};${leg.to.lng},${leg.to.lat}?overview=simplified&geometries=polyline`)).json();
   if(r.routes?.[0]&&k===legKey(leg.from,leg.to)){leg.to.segs=[{mode:'car',path:r.routes[0].geometry}];leg.to.segKey=k;save();drawMap(false)}}catch{asked.delete(k)}}
@@ -216,27 +235,56 @@ function go(i,os=OS){const name=encodeURIComponent(i.zh||i.title),exact=located(
 const amap=i=>'https://uri.amap.com/search?keyword='+encodeURIComponent(i.zh||i.title)+(data.city?'&city='+data.city:'')+'&callnative=1';
 const items=day=>data.items.filter(i=>i.day===day).sort((a,b)=>(a.time||'99').localeCompare(b.time||'99'));
 const sum=l=>l.reduce((n,i)=>n+(Number(i.cost)||0),0);
-function card(i){const n=nums[i.id],m=mode(i.mode);return `${i.travel?`<div class="leg" style="--leg:${m[1]}"><b>${esc(m[0])}</b><span>${esc(i.travel)}</span></div>`:''}<article data-card="${esc(i.id)}" class="card ${i.done?'done':''} ${selected===i.id?'sel':''}"><div class="top">${n?`<button class="num ${n==='H'?'home':''}" data-act="focus" data-id="${esc(i.id)}" aria-label="Show ${esc(i.title)} on the map">${n}</button>`:''}<div class="grow"><div class="time">${esc(t12(i.time))}${Number(i.cost)?`<span class="mute"> · up to ¥${esc(i.cost)}</span>`:''}</div><div class="title">${esc(i.title)}</div>${i.zh?`<div class="zh" lang="zh-CN">${esc(i.zh)}</div>`:''}</div><button class="edit" data-act="edit" data-id="${esc(i.id)}" aria-label="Edit ${esc(i.title)}">Edit</button></div>${i.note?`<div class="note">${esc(i.note)}</div>`:''}<div class="row"><a class="btn" href="${esc(go(i))}" ${OS==='web'?'target="_blank"':`data-web="${esc(go(i,'web'))}"`} rel="noopener">Directions</a>${i.zh?`<button data-act="show" data-id="${esc(i.id)}">Show driver</button>`:''}</div>${i.day!=='ideas'?`<label class="donebox"><input type="checkbox" data-done="${esc(i.id)}" ${i.done?'checked':''}>Done</label>`:''}</article>`}
+const ic=n=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]||ICONS['map-pin']}</svg>`;
+document.querySelectorAll('[data-ic]').forEach(e=>e.outerHTML=ic(e.dataset.ic));
+const MODEIC={car:'car',metro:'train-front-tunnel',walk:'footprints',bus:'bus',train:'train-front'};
+const KINDS={shop:['Shopping','shopping-bag'],sight:['Sightseeing','landmark'],food:['Food','utensils'],flower:['Flowers','flower-2'],nature:['Nature','sunset'],hotel:['Hotel','bed-double'],flight:['Flight','plane'],other:['Other','map-pin']};
+function kind(i){if(KINDS[i.kind])return i.kind;const t=i.title.toLowerCase();for(const [k,x] of [['hotel',/hotel|hostel/],['flight',/flight|airport|\bfly/],['flower',/flower/],['nature',/lake|gull|sunset|park|forest|hill|mountain|dam\b/],['food',/food|dinner|lunch|breakfast|restaurant|noodle|cafe|hotpot/],['sight',/old street|ancient|temple|town|museum|tower/],['shop',/shop|mall|joy city|pedestrian|market/]])if(x.test(t))return k;return 'other'}
+const mins=t=>{const [h,m]=t.split(':');return h*60+ +m},clock=m=>t12(String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0'));
+const dur=m=>m<60?m+' min':Math.floor(m/60)+'h'+(m%60?' '+m%60+'m':'');
+// Times and fares can come from the form or be read out of what was typed in the text.
+function facts(i){const T=i.travel||'',N=i.note||'',num=v=>v===''||v==null||!Number.isFinite(+v)?null:+v,rm=T.match(/(\d+) min\b/),sm=N.match(/^(?:Planned for )?(\d+) min\b/),fm=T.match(/¥\s?(\d+(?:\s?-\s?\d+)?)/);
+ let text=T.replace(/^Leave (.+?) \d+:\d\d [AP]M\.?\s*/,'From $1. ').replace(/(\d+) min\b,?\s*/,'').replace(/¥\s?\d+(?:\s?-\s?\d+)?\s*(\(\$[^)]*\))?/,'').replace(/[\s,.]+$/,'').trim();text=text.charAt(0).toUpperCase()+text.slice(1);
+ const lines=N.replace(/^\d+ min[ \t]*(\n|$)/,'').split('\n').map(x=>x.trim()).filter(Boolean);
+ return {ride:num(i.ride)??(rm?+rm[1]:null),stay:num(i.stay)??(sm?+sm[1]:null),fare:fm?fm[1].replace(/\s/g,''):'',text,todo:lines.filter(x=>/^[•*-]\s?/.test(x)).map(x=>x.replace(/^[•*-]\s*/,'')),tips:lines.filter(x=>!/^[•*-]\s?/.test(x)),about:!!i.est}}
+// "Back to hotel" times are when you leave. Every other time is when you arrive.
+const leaves=i=>isHome(i)&&!!i.travel;
+function timeline(day){const l=items(day).filter(i=>i.time),out=[];if(!l.length)return null;
+ l.forEach((i,n)=>{const f=facts(i),t=mins(i.time),ride=f.ride||0,start=leaves(i)?t:t-ride;
+  const p=l[n-1];if(p&&!leaves(p)){const from=mins(p.time),gap=start-from,want=facts(p).stay,stay=Math.max(0,want==null?gap:Math.min(want,gap));if(stay)out.push({type:'stay',i:p,from,len:stay});if(gap-stay>0)out.push({type:'free',i:p,from:from+stay,len:gap-stay})}
+  if(ride)out.push({type:'go',i,from:start,len:ride});
+  if(n===l.length-1&&!leaves(i)&&f.stay)out.push({type:'stay',i,from:t,len:f.stay})});
+ if(!out.length)return null;const a=out[0].from,z=Math.max(...out.map(x=>x.from+x.len));return {out,a,z,travel:out.filter(x=>x.type==='go').reduce((s,x)=>s+x.len,0)}}
+function overview(day){const t=timeline(day),cost=sum(items(day));if(!t)return '';const w=t.z-t.a,step=w>720?240:w>360?120:60,ticks=[];for(let m=Math.ceil(t.a/step)*step;m<=t.z;m+=step)ticks.push(m);
+ const bit=x=>{const name=x.type==='go'?`${mode(x.i.mode)[0]}, ${dur(x.len)}`:x.type==='stay'?`${x.i.title}, ${dur(x.len)}`:`Free time, ${dur(x.len)}`,wide=x.len/w>.13;return `<button class="${x.type} ${selected===x.i.id?'sel':''}" data-act="jump" data-id="${esc(x.i.id)}" style="flex-grow:${x.len};--leg:${mode(x.i.mode)[1]}" aria-label="${esc(name)}">${x.type==='go'?ic(MODEIC[x.i.mode]||'car'):x.type==='stay'?ic(KINDS[kind(x.i)][1])+(wide?`<span>${dur(x.len)}</span>`:''):wide?'Free '+dur(x.len):''}</button>`};
+ return `<div class="facts"><div class="fact">${ic('clock')}<b>${clock(t.a)}</b>Head out</div><div class="fact">${ic(leaves(t.out.at(-1).i)?'bed-double':'check')}<b>${clock(t.z)}</b>${leaves(t.out.at(-1).i)?'Back at hotel':'Finish'}</div><div class="fact">${cost?ic('wallet')+`<b>Up to ¥${cost}</b>Planned costs`:ic('hourglass')+`<b>${dur(t.travel)}</b>Travel time`}</div></div>
+ <div class="tl"><div class="tlbar">${t.out.map(bit).join('')}</div><div class="ticks">${ticks.map(m=>`<span style="left:${Math.min(95,Math.max(5,(m-t.a)/w*100))}%">${clock(m).replace(':00','')}</span>`).join('')}</div><div class="tlkey"><span><i></i>At a place</span><span><i class="k2" style="background:${mode(t.out.find(x=>x.type==='go')?.i.mode)[1]}"></i>Traveling</span>${t.out.some(x=>x.type==='free')?'<span><i class="k3"></i>Free time</span>':''}</div></div>`}
+function ring(m){const c=163.4,p=Math.min(1,m/60);return `<div class="ring" role="img" aria-label="${esc(dur(m))} here"><svg viewBox="0 0 64 64" fill="none" stroke-width="6"><circle cx="32" cy="32" r="26" stroke="var(--line)"/><circle cx="32" cy="32" r="26" stroke="var(--main)" stroke-linecap="round" stroke-dasharray="${(c*p).toFixed(1)} ${c}"/></svg><b>${m<60||m===60?m:(m/60).toFixed(1).replace('.0','')}</b><span>${m<=60?'min':'hours'}</span></div>`}
+const todoIc=t=>/snack|food|drink|dinner|eat/i.test(t)?'utensils':/tea\b|pastr|coffee/i.test(t)?'coffee':/look for/i.test(t)?'search':/architect|historic|temple/i.test(t)?'landmark':/photo/i.test(t)?'camera':/shop|souvenir|cloth|craft|browse|product|store/i.test(t)?'shopping-bag':'check';
+function card(i){const n=nums[i.id],m=mode(i.mode),f=facts(i),k=kind(i),cost=Number(i.cost)||0,high=+(f.fare.split('-').pop()||0),plan=i.day!=='ideas';
+ const start=plan&&i.time&&f.ride?mins(i.time)-(leaves(i)?0:f.ride):null;
+ const leg=i.travel||f.ride?`<div class="leg" style="--leg:${m[1]}"><div class="legic">${ic(MODEIC[i.mode]||'car')}</div><div><div class="chips"><span>${esc(m[0])}</span>${f.ride?`<span>${ic('hourglass')}${f.about?'about ':''}${dur(f.ride)}</span>`:''}${f.fare?`<span>${ic('wallet')}¥${esc(f.fare)}</span>`:''}</div><div class="legtxt">${start!=null?`<b>Leave ${clock(start)}</b>${f.text?' · ':''}`:''}${esc(f.text)}</div></div></div>`:'';
+ return `${leg}<article data-card="${esc(i.id)}" class="card ${i.done?'done':''} ${selected===i.id?'sel':''}"><div class="top">${n?`<button class="num ${n==='H'?'home':''}" data-act="focus" data-id="${esc(i.id)}" aria-label="Show ${esc(i.title)} on the map">${n==='H'?ic('bed-double'):n}</button>`:''}<div class="grow"><div class="time">${start!=null&&leaves(i)?'Arrive '+clock(start+f.ride):esc(t12(i.time))}${cost&&cost!==high?`<span class="mute"> · up to ¥${esc(i.cost)}</span>`:''}</div><div class="title"><span class="kind">${n==='H'?'':ic(KINDS[k][1])}</span>${esc(i.title)}</div>${i.zh?`<div class="zh" lang="zh-CN">${esc(i.zh)}</div>`:''}</div>${f.stay?ring(f.stay):''}</div>${f.todo.length?`<ul class="todo">${f.todo.map(t=>`<li>${ic(todoIc(t))}<span>${esc(t)}</span></li>`).join('')}</ul>`:''}${f.tips.length?`<div class="tip">${ic('lightbulb')}<span>${esc(f.tips.join('\n'))}</span></div>`:''}<div class="row"><a class="btn" href="${esc(go(i))}" ${OS==='web'?'target="_blank"':`data-web="${esc(go(i,'web'))}"`} rel="noopener">${ic('navigation')}Directions</a>${i.zh?`<button data-act="show" data-id="${esc(i.id)}">${ic('languages')}Show driver</button>`:''}</div><div class="foot">${plan?`<label class="donebox"><input type="checkbox" data-done="${esc(i.id)}" ${i.done?'checked':''}>Done</label>`:'<span></span>'}<button class="edit" data-act="edit" data-id="${esc(i.id)}" aria-label="Edit ${esc(i.title)}">${ic('pencil')}Edit</button></div></article>`}
 function render(){
  if(!data.days.some(d=>d.id===current)){const t=new Date(),k=(t.getMonth()+1)+'/'+t.getDate();current=(data.days.find(d=>d.date===k&&items(d.id).length)||data.days.find(d=>dayLegs(d.id).length)||data.days[0])?.id}
  nums=view==='plan'?numbers(current):{};$('#tripTitle').textContent=data.title||'My trip';$('#days').hidden=view!=='plan';
  $('#tabs').innerHTML=data.days.map(d=>`<button data-go="${esc(d.id)}" class="${d.id===current?'on':''}">${esc(d.label)}<b>${esc(String(d.date).split('/').pop())}</b></button>`).join('');
  document.querySelectorAll('#bar [data-view]').forEach(b=>b.classList.toggle('on',b.dataset.view===view));
  const d=data.days.find(x=>x.id===current),l=d?items(d.id):[],none=t=>`<div class="card mute">${t}</div>`;
- $('#main').innerHTML=view==='plan'?`<h2>${esc(d.theme||d.label+' '+d.date)}<small>${esc(d.label)} ${esc(d.date)}${sum(l)?` · up to ¥${sum(l)}`:''}</small></h2>${l.map(card).join('')||none('Nothing planned yet. Tap + Add to plan something.')}`
+ $('#main').innerHTML=view==='plan'?`<h2>${esc(d.theme||d.label+' '+d.date)}<small>${esc(d.label)} ${esc(d.date)}</small></h2>${overview(d.id)}${l.map(card).join('')||none('Nothing planned yet. Tap Add to plan something.')}`
  :view==='ideas'?`<h2>Ideas<small>Places you might go. Tap Edit to put one on a day.</small></h2>${items('ideas').map(card).join('')||none('No ideas saved yet.')}`
  :`<h2>Flights, hotel and contacts</h2><div class="card"><textarea id="info" rows="9" aria-label="Flights, hotel and contacts" style="margin:0">${esc(data.info)}</textarea></div><h2>Before you go</h2><div class="card">${data.checks.map((c,n)=>`<div class="check"><input type="checkbox" id="c${n}" data-check="${n}" ${c.done?'checked':''}><span><label for="c${n}" style="margin:0;font-size:16px;color:inherit">${esc(c.text)}</label></span><button data-act="uncheck" data-id="${n}" aria-label="Remove ${esc(c.text)}">×</button></div>`).join('')}<button class="wide" data-act="addcheck">Add to list</button></div>`;
  drawMap()}
 function screen(welcome=!data){$('#welcome').hidden=!welcome;$('#app').hidden=welcome;$('#backBtn').hidden=!data;$('#startForm').hidden=true;$('#startBtn').hidden=!!data;if(!welcome){status(access?'Checking for changes...':'Saved on this phone');render();sync()}}
 function openEdit(i){editing=i?.id||null;const f=$('#form').elements;$('#formTitle').textContent=i?'Edit plan':'Add a plan';$('#del').hidden=!i;$('#more').open=!!i;
  f.day.innerHTML=data.days.map(d=>`<option value="${esc(d.id)}">${esc(d.label)} ${esc(d.date)}</option>`).join('')+'<option value="ideas">Ideas (no day yet)</option>';
- for(const k of ['title','zh','time','travel','cost','note'])f[k].value=i?.[k]??'';f.day.value=i?.day||(view==='ideas'?'ideas':current);
+ for(const k of ['title','zh','time','travel','cost','note'])f[k].value=i?.[k]??'';const F=i?facts(i):{};f.stay.value=F.stay??'';f.ride.value=F.ride??'';f.kind.innerHTML='<option value="">Choose for me</option>'+Object.entries(KINDS).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('');f.kind.value=KINDS[i?.kind]?i.kind:'';f.day.value=i?.day||(view==='ideas'?'ideas':current);
  f.mode.innerHTML=Object.entries(MODES).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('');f.mode.value=MODES[i?.mode]?i.mode:'car';picked=located(i)?{lat:i.lat,lng:i.lng}:null;$('#pick').hidden=true;showPicked();$('#edit').showModal()}
 document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.go){current=b.dataset.go;selected=null;render();scrollTo(0,0);return}
  if(b.dataset.view){view=b.dataset.view;selected=null;render();scrollTo(0,0);return}
  const a=b.dataset.act,i=data?.items.find(x=>x.id===b.dataset.id);
- if(a==='focus')select(i.id);if(a==='allroute')select(null);if(a==='pick')openPick();if(a==='big'){$('#mapwrap').classList.toggle('big');drawMap()}
+ if(a==='focus')select(i.id);if(a==='jump'){select(i.id,true);document.querySelectorAll('.tlbar button').forEach(x=>x.classList.toggle('sel',x.dataset.id===i.id))}if(a==='allroute')select(null);if(a==='pick')openPick();if(a==='big'){$('#mapwrap').classList.toggle('big');drawMap()}
  if(a==='new')openEdit();if(a==='edit')openEdit(i);if(a==='close')b.closest('dialog').close('cancel');
  if(a==='show'){$('#showZh').textContent=i.zh;$('#showEn').textContent=i.title;$('#show').showModal()}
  if(a==='code')openCode();
@@ -255,7 +303,7 @@ $('#codeForm').addEventListener('submit',e=>{e.preventDefault();if(!$('#codeForm
 $('#startForm').addEventListener('submit',e=>{e.preventDefault();const v=Object.fromEntries(new FormData(e.target)),a=new Date(v.from+'T12:00'),z=new Date(v.to+'T12:00'),n=Math.round((z-a)/864e5)+1;if(!(n>=1&&n<=14)){alert('Choose a trip from 1 to 14 days long.');return}
  data={...structuredClone(SEED),title:v.title.trim()||'My trip',started:true,days:Array.from({length:n},(_,k)=>{const d=new Date(a);d.setDate(d.getDate()+k);return {id:'d'+k,label:d.toLocaleDateString('en-US',{weekday:'short'}),date:(d.getMonth()+1)+'/'+d.getDate(),theme:''}})};current=data.days[0].id;remember();store();screen()});
 $('#form').addEventListener('submit',e=>{if(e.submitter?.value!=='save')return;const v=Object.fromEntries(new FormData(e.target));v.title=v.title.trim();if(!v.title){e.preventDefault();return}
- v.cost=v.cost===''?'':Number(v.cost);v.lat=picked?.lat;v.lng=picked?.lng;if(v.day==='ideas')view='ideas';else{view='plan';current=v.day}selected=null;
+ for(const k of ['cost','stay','ride'])v[k]=v[k]===''?'':Number(v[k]);if(v.ride!==''&&v.ride!==facts(data.items.find(i=>i.id===editing)||{title:''}).ride)v.est=false;v.lat=picked?.lat;v.lng=picked?.lng;if(v.day==='ideas')view='ideas';else{view='plan';current=v.day}selected=null;
  const old=data.items.find(i=>i.id===editing);if(old)Object.assign(old,v);else data.items.push({id:editing||uid(),done:false,...v});save();render()});
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset.done){data.items.find(i=>i.id===t.dataset.done).done=t.checked;save();render()}if(t.dataset.check){data.checks[+t.dataset.check].done=t.checked;save()}});
 document.addEventListener('input',e=>{if(e.target.id==='info'){data.info=e.target.value;save()}});
