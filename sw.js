@@ -1,5 +1,5 @@
-const CACHE = 'trip-plan-v1';
-const FILES = ['./', 'index.html', 'seed.js', 'manifest.webmanifest', 'icon.png'];
+const CACHE = 'trip-plan-v2';
+const FILES = ['./', 'index.html', 'seed.js', 'manifest.webmanifest', 'icon.png', 'leaflet.js', 'leaflet.css'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
@@ -11,6 +11,17 @@ self.addEventListener('activate', e => {
 });
 // Cache first, so the app opens instantly even on slow or blocked networks.
 self.addEventListener('fetch', e => {
+  // Keep map tiles the user has already viewed, so those areas still show offline.
+  if (e.request.url.startsWith('https://tile.openstreetmap.org/')) {
+    e.respondWith(caches.open('trip-tiles').then(async c => {
+      const hit = await c.match(e.request);
+      if (hit) return hit;
+      const r = await fetch(e.request);
+      if (r.ok) e.waitUntil(c.put(e.request, r.clone()).then(() => c.keys()).then(k => Promise.all(k.slice(0, Math.max(0, k.length - 600)).map(x => c.delete(x)))));
+      return r;
+    }));
+    return;
+  }
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
   e.respondWith(caches.open(CACHE).then(c => c.match(e.request, { ignoreSearch: true })).then(r => r || fetch(e.request)));
 });
