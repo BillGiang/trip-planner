@@ -47,6 +47,7 @@ h2{font-size:20px;margin:10px 4px 10px;letter-spacing:-.2px}h2 small{display:blo
 .row{display:flex;gap:8px;margin-top:14px}.row>*{flex:1}
 .edit{background:none;padding:0 4px;min-height:44px;margin:-8px -4px -8px 0;color:var(--mute);font-weight:500}
 input[type=checkbox]{width:24px;height:24px;accent-color:#0f766e;flex:none;margin:0}
+.alt{display:block;padding:12px 0 0;font-size:14px;color:var(--main)}
 .donebox{display:flex;gap:10px;align-items:center;margin:14px 0 0;font-size:14px;color:var(--mute)}
 .check{display:flex;gap:12px;align-items:center;min-height:48px}.check span{flex:1}.check button{background:none;color:var(--mute);font-size:20px;padding:0 10px}
 #bar{position:fixed;inset:auto 0 0;z-index:6;background:var(--card);border-top:1px solid var(--line);padding:6px 12px calc(6px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:6px}
@@ -204,12 +205,18 @@ function select(id,toCard){selected=id;document.querySelectorAll('article').forE
 function showPicked(){$('#pickBtn').textContent=picked?'Place is on the map. Tap to change':'Set place on map'}
 function openPick(){const el=$('#pick');el.hidden=false;if(!picker){picker=L.map(el);tiles().addTo(picker);picker.on('click',e=>{picked={lat:+e.latlng.lat.toFixed(5),lng:+e.latlng.lng.toFixed(5)};mark()})}picker.invalidateSize();const c=picked||(located(data.base)?data.base:{lat:25.04,lng:102.71});picker.setView([c.lat,c.lng],picked?15:12);mark()}
 function mark(){pickMark?.remove();if(picked)pickMark=L.marker([picked.lat,picked.lng],{icon:pin('','sel',24)}).addTo(picker);showPicked()}
-const go=(i)=>{if(!located(i))return amap(i);const l=dayLegs(i.day).find(g=>g.to===i);return l?`https://uri.amap.com/navigation?from=${l.from.lng},${l.from.lat},${encodeURIComponent(l.from.zh||l.from.title)}&to=${i.lng},${i.lat},${encodeURIComponent(i.zh||i.title)}&mode=${{metro:'bus',bus:'bus',train:'bus',walk:'walk'}[i.mode]||'car'}&coordinate=wgs84&callnative=1`:amap(i)};
-
+const OS=/android/i.test(navigator.userAgent)?'android':/iphone|ipad|ipod/i.test(navigator.userAgent)||(/mac/i.test(navigator.platform)&&navigator.maxTouchPoints>1)?'ios':'web';
+// Opens the Amap app straight to the route from where you are. Plans without an exact pin (and the hotel) open as a name search.
+function go(i,os=OS){const name=encodeURIComponent(i.zh||i.title),exact=located(i)&&!isHome(i),t={metro:1,bus:1,train:1,walk:2}[i.mode]||0;
+ const web=exact?`https://uri.amap.com/navigation?to=${i.lng},${i.lat},${name}&mode=${['car','bus','walk'][t]}&coordinate=wgs84&callnative=1`:amap(i);
+ if(os==='web')return web;
+ const q=exact?`dlat=${i.lat}&dlon=${i.lng}&dname=${name}&dev=1&t=${t}`:'';
+ if(os==='ios')return exact?`iosamap://path?sourceApplication=tripplan&${q}`:`iosamap://poi?sourceApplication=tripplan&name=${name}&dev=0`;
+ return `intent://${exact?'route/plan/?sourceApplication=tripplan&'+q:'poi?sourceApplication=tripplan&keywords='+name+'&dev=0'}#Intent;scheme=${exact?'amapuri':'androidamap'};S.browser_fallback_url=${encodeURIComponent(web)};end`}
 const amap=i=>'https://uri.amap.com/search?keyword='+encodeURIComponent(i.zh||i.title)+(data.city?'&city='+data.city:'')+'&callnative=1';
 const items=day=>data.items.filter(i=>i.day===day).sort((a,b)=>(a.time||'99').localeCompare(b.time||'99'));
 const sum=l=>l.reduce((n,i)=>n+(Number(i.cost)||0),0);
-function card(i){const n=nums[i.id],m=mode(i.mode);return `${i.travel?`<div class="leg" style="--leg:${m[1]}"><b>${esc(m[0])}</b><span>${esc(i.travel)}</span></div>`:''}<article data-card="${esc(i.id)}" class="card ${i.done?'done':''} ${selected===i.id?'sel':''}"><div class="top">${n?`<button class="num ${n==='H'?'home':''}" data-act="focus" data-id="${esc(i.id)}" aria-label="Show ${esc(i.title)} on the map">${n}</button>`:''}<div class="grow"><div class="time">${esc(t12(i.time))}${Number(i.cost)?`<span class="mute"> · up to ¥${esc(i.cost)}</span>`:''}</div><div class="title">${esc(i.title)}</div>${i.zh?`<div class="zh" lang="zh-CN">${esc(i.zh)}</div>`:''}</div><button class="edit" data-act="edit" data-id="${esc(i.id)}" aria-label="Edit ${esc(i.title)}">Edit</button></div>${i.note?`<div class="note">${esc(i.note)}</div>`:''}<div class="row"><a class="btn" href="${esc(go(i))}" target="_blank" rel="noopener">Directions</a>${i.zh?`<button data-act="show" data-id="${esc(i.id)}">Show driver</button>`:''}</div>${i.day!=='ideas'?`<label class="donebox"><input type="checkbox" data-done="${esc(i.id)}" ${i.done?'checked':''}>Done</label>`:''}</article>`}
+function card(i){const n=nums[i.id],m=mode(i.mode);return `${i.travel?`<div class="leg" style="--leg:${m[1]}"><b>${esc(m[0])}</b><span>${esc(i.travel)}</span></div>`:''}<article data-card="${esc(i.id)}" class="card ${i.done?'done':''} ${selected===i.id?'sel':''}"><div class="top">${n?`<button class="num ${n==='H'?'home':''}" data-act="focus" data-id="${esc(i.id)}" aria-label="Show ${esc(i.title)} on the map">${n}</button>`:''}<div class="grow"><div class="time">${esc(t12(i.time))}${Number(i.cost)?`<span class="mute"> · up to ¥${esc(i.cost)}</span>`:''}</div><div class="title">${esc(i.title)}</div>${i.zh?`<div class="zh" lang="zh-CN">${esc(i.zh)}</div>`:''}</div><button class="edit" data-act="edit" data-id="${esc(i.id)}" aria-label="Edit ${esc(i.title)}">Edit</button></div>${i.note?`<div class="note">${esc(i.note)}</div>`:''}<div class="row"><a class="btn" href="${esc(go(i))}" ${OS==='web'?'target="_blank"':`data-web="${esc(go(i,'web'))}"`} rel="noopener">Directions</a>${i.zh?`<button data-act="show" data-id="${esc(i.id)}">Show driver</button>`:''}</div>${i.day!=='ideas'?`<label class="donebox"><input type="checkbox" data-done="${esc(i.id)}" ${i.done?'checked':''}>Done</label>`:''}</article>`}
 function render(){
  if(!data.days.some(d=>d.id===current)){const t=new Date(),k=(t.getMonth()+1)+'/'+t.getDate();current=(data.days.find(d=>d.date===k&&items(d.id).length)||data.days.find(d=>dayLegs(d.id).length)||data.days[0])?.id}
  nums=view==='plan'?numbers(current):{};$('#tripTitle').textContent=data.title||'My trip';$('#days').hidden=view!=='plan';
@@ -240,6 +247,8 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
  if(a==='addcheck'){const t=prompt('What do you need to remember?');if(t?.trim()){data.checks.push({text:t.trim(),done:false});save();render()}}
  if(a==='uncheck'){data.checks.splice(+b.dataset.id,1);save();render()}
 });
+document.addEventListener('click',e=>{const l=e.target.closest('a[data-web]');if(!l)return;let left=false;const f=()=>left=true;document.addEventListener('visibilitychange',f,{once:true});
+ setTimeout(()=>{document.removeEventListener('visibilitychange',f);const row=l.parentElement;if(left||!row?.isConnected||row.nextElementSibling?.className==='alt')return;const a=document.createElement('a');a.className='alt';a.href=l.dataset.web;a.target='_blank';a.rel='noopener';a.textContent="Amap didn't open? Use the Amap website";row.after(a)},3000)});
 const okReplace=()=>!data||access||confirm('Your current trip has no code yet and will be replaced on this phone. Continue?');
 $('#code').addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,6);if(e.target.value.length===6)$('#codeForm').requestSubmit()});
 $('#codeForm').addEventListener('submit',e=>{e.preventDefault();if(!$('#codeForm button').disabled&&okReplace())join($('#code').value.replace(/\D/g,''))});
