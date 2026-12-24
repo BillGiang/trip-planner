@@ -1,13 +1,17 @@
-const CACHE = 'trip-plan-v2';
+const CACHE = 'trip-plan-v3';
 const FILES = ['./', 'index.html', 'seed.js', 'manifest.webmanifest', 'icon.png', 'leaflet.js', 'leaflet.css'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
+  let updated = false;
   e.waitUntil(caches.keys()
+    .then(keys => { updated = keys.some(k => k.startsWith('trip-plan-') && k !== CACHE); return keys; })
     .then(keys => Promise.all(keys.filter(k => k.startsWith('trip-plan-') && k !== CACHE).map(k => caches.delete(k))))
-    .then(() => self.clients.claim()));
+    .then(() => self.clients.claim())
+    // After an update, refresh open pages so nobody is left on the old version.
+    .then(() => updated && self.clients.matchAll({ type: 'window' }).then(l => l.forEach(c => c.navigate(c.url).catch(() => {})))));
 });
 // Cache first, so the app opens instantly even on slow or blocked networks.
 self.addEventListener('fetch', e => {

@@ -12,96 +12,161 @@
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="stylesheet" href="leaflet.css">
 <style>
-:root{--bg:#f4f6f5;--card:#fff;--ink:#14201e;--mute:#5d6b68;--line:#dde4e2;--main:#0f766e;--soft:#d9f0ec;--warn:#a34a08}
-@media(prefers-color-scheme:dark){:root{--bg:#0e1615;--card:#182321;--ink:#eaf2f0;--mute:#9db0ac;--line:#2b3a37;--main:#2a9d92;--soft:#1c3c38;--warn:#f2a65e}}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,sans-serif;padding-bottom:calc(90px + env(safe-area-inset-bottom))}
-header{background:#0f766e;color:#fff;padding:calc(14px + env(safe-area-inset-top)) 16px 12px}
-header h1{margin:0;font-size:22px}header p{margin:2px 0 0;opacity:.9;font-size:14px}
-nav{position:sticky;top:0;z-index:5;display:flex;gap:8px;overflow-x:auto;padding:10px 12px;background:var(--bg);border-bottom:1px solid var(--line)}
-button,.btn{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:9px 13px;min-height:44px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
-nav{scrollbar-width:none}nav::-webkit-scrollbar{display:none}nav button{flex:0 0 auto;flex-direction:column;line-height:1.15;font-size:14px}
-nav button.on,.primary{background:#0f766e;border-color:#0f766e;color:#fff}
-main{max-width:680px;margin:auto;padding:12px}
-section{margin:0 0 22px;scroll-margin-top:80px}
-h2{font-size:18px;margin:14px 2px 8px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
-h2 small,.mute{color:var(--mute);font-weight:400;font-size:14px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px;overflow-wrap:anywhere}
-.card.done{opacity:.55}.card.done .title{text-decoration:line-through}
-.top{display:flex;gap:10px;align-items:flex-start}
-.time{font-weight:700;color:var(--main);min-width:72px}
-.grow{flex:1;min-width:0}.title{font-weight:650}.zh{font-size:15px;color:var(--mute)}
-.travel{background:var(--soft);border-radius:9px;padding:7px 10px;margin:9px 0;font-size:14px}
-.note{font-size:14px;white-space:pre-line;margin:7px 0}
-.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.row>*{flex:1 1 auto;font-size:14px}
-input[type=checkbox]{width:24px;height:24px;accent-color:#0f766e;flex:none}
-.check{display:flex;gap:10px;align-items:center;padding:7px 0}.check span{flex:1}
-.check button{padding:4px 12px}
-.add{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:6;border-radius:28px;padding:14px 20px;box-shadow:0 4px 14px #0005}
-dialog{border:0;border-radius:18px;padding:18px;width:min(94vw,520px);max-height:90vh;overflow:auto;background:var(--card);color:var(--ink)}
-dialog::backdrop{background:#0009}
-label{display:block;font-size:14px;color:var(--mute);margin-bottom:10px}
-input:not([type=checkbox]),select,textarea{width:100%;font:16px system-ui;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);margin-top:3px}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-#show{width:96vw;text-align:center}#show .big{font-size:clamp(38px,13vw,76px);font-weight:700;line-height:1.2;margin:20px 0;overflow-wrap:anywhere}
-.danger{color:var(--warn)}
-#mapwrap{position:sticky;top:73px;z-index:4;background:var(--bg);border-bottom:1px solid var(--line)}
-#mapwrap[hidden]{display:none}
-#map{height:36vh;min-height:230px;isolation:isolate;background:#e8edeb}#mapwrap.big #map{height:72vh}
-#map .leaflet-tile-pane{filter:saturate(.55) contrast(.95)}
-#legend{display:flex;gap:6px 14px;flex-wrap:wrap;align-items:center;padding:7px 14px;font-size:13px;color:var(--mute)}
-#legend i{display:inline-block;width:18px;height:5px;border-radius:3px;margin-right:5px;vertical-align:middle}
-#legend button{margin-left:auto;min-height:34px;padding:4px 12px;font-size:13px}
-.pin{display:flex!important;align-items:center;justify-content:center;border-radius:50%;background:#0f766e;color:#fff;font:700 14px system-ui;border:2.5px solid #fff;box-shadow:0 2px 6px #0006}
-.pin.home{background:#14201e}.pin.sel{background:#c2410c;transform-origin:center}.pin.stop{background:#fff;border:3px solid #a21caf}
-.num{flex:none;width:26px;height:26px;border-radius:50%;background:#0f766e;color:#fff;font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center}.num.home{background:#14201e;outline:1px solid #fff5}
-.card.sel{border-color:#c2410c;box-shadow:0 0 0 1px #c2410c}
-.travel{border-left:5px solid var(--leg,#0f766e)}
-#pick{height:240px;border-radius:10px;margin:8px 0;isolation:isolate}#pick[hidden]{display:none}
+:root{--bg:#f6f7f7;--card:#fff;--ink:#16211f;--mute:#61706d;--line:#e3e8e7;--main:#0f766e;--soft:#e4f3f0;--warn:#b42318}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1615;--card:#1a2422;--ink:#ecf3f1;--mute:#9fb0ac;--line:#2c3936;--main:#3db5a8;--soft:#1b3834;--warn:#ff9b8f}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,sans-serif;padding-bottom:calc(100px + env(safe-area-inset-bottom))}
+button,.btn{font:600 15px system-ui,-apple-system,sans-serif;border:0;background:var(--soft);color:var(--main);border-radius:12px;padding:10px 14px;min-height:44px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.primary{background:#0f766e;color:#fff}.plain{background:none;color:var(--mute)}.danger{color:var(--warn);background:none}.wide{width:100%;min-height:52px;font-size:17px;margin-top:10px}
+.mute{color:var(--mute);font-size:14px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:680px;margin:auto;padding:calc(14px + env(safe-area-inset-top)) 16px 4px}
+h1{margin:0;font-size:24px;letter-spacing:-.4px}
+#status{font-size:13px;color:var(--mute)}
+#days{position:sticky;top:0;z-index:5;background:var(--bg)}
+#tabs{display:flex;gap:4px;max-width:680px;margin:auto;padding:8px 12px}
+#tabs button{flex:1 1 0;min-width:0;flex-direction:column;background:none;color:var(--mute);padding:6px 0;font-size:13px;font-weight:500;line-height:1.2}
+#tabs b{font-size:18px;color:var(--ink)}#tabs .on{background:#0f766e;color:#fff}#tabs .on b{color:#fff}
+#mapwrap{max-width:656px;margin:4px auto 0;padding:0 12px}
+#map{height:250px;border-radius:18px;isolation:isolate;background:#e8edeb}#mapwrap.big #map{height:68vh}
+#map .leaflet-tile-pane{filter:saturate(.45) contrast(.92) brightness(1.04)}
+#legend{display:flex;gap:4px 14px;flex-wrap:wrap;align-items:center;padding:2px 4px;font-size:13px;color:var(--mute);min-height:44px}
+#legend i{display:inline-block;width:16px;height:4px;border-radius:3px;margin-right:6px;vertical-align:middle}
+#legend button{background:none;padding:4px 6px;font-size:13px}#legend button:first-of-type{margin-left:auto}
+.pin{display:flex!important;align-items:center;justify-content:center;border-radius:50%;background:#0f766e;color:#fff;font:700 14px system-ui;border:2.5px solid #fff;box-shadow:0 2px 6px #0005}
+.pin.home{background:#16211f}.pin.sel{background:#c2410c}.pin.stop{background:#fff;border:3px solid #a21caf}
+main{max-width:680px;margin:auto;padding:0 12px}
+h2{font-size:20px;margin:10px 4px 10px;letter-spacing:-.2px}h2 small{display:block;color:var(--mute);font-weight:400;font-size:14px;letter-spacing:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:12px;overflow-wrap:anywhere}
+.card.done{opacity:.55}.card.done .title{text-decoration:line-through}.card.sel{border-color:#c2410c}
+.leg{display:flex;gap:10px;margin:0 4px 12px 17px;padding:2px 0 2px 16px;border-left:4px dotted var(--leg);font-size:14px;color:var(--mute)}.leg b{color:var(--leg);white-space:nowrap}
+@media(prefers-color-scheme:dark){.leg b{color:var(--ink)}}
+.top{display:flex;gap:12px;align-items:flex-start}.grow{flex:1;min-width:0}
+.time{font-size:14px;font-weight:600;color:var(--main)}.title{font-size:18px;font-weight:650;line-height:1.3}.zh{color:var(--mute)}
+.num{flex:none;width:30px;height:30px;padding:0;min-height:0;border-radius:50%;background:#0f766e;color:#fff;font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center}.num.home{background:#16211f}
+.note{font-size:15px;white-space:pre-line;margin:10px 0 0}
+.row{display:flex;gap:8px;margin-top:14px}.row>*{flex:1}
+.edit{background:none;padding:0 4px;min-height:44px;margin:-8px -4px -8px 0;color:var(--mute);font-weight:500}
+input[type=checkbox]{width:24px;height:24px;accent-color:#0f766e;flex:none;margin:0}
+.donebox{display:flex;gap:10px;align-items:center;margin:14px 0 0;font-size:14px;color:var(--mute)}
+.check{display:flex;gap:12px;align-items:center;min-height:48px}.check span{flex:1}.check button{background:none;color:var(--mute);font-size:20px;padding:0 10px}
+#bar{position:fixed;inset:auto 0 0;z-index:6;background:var(--card);border-top:1px solid var(--line);padding:6px 12px calc(6px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:6px}
+#bar button{flex:1;max-width:160px;background:none;color:var(--mute);min-height:50px}#bar .on{color:var(--main);background:var(--soft)}#bar .primary{background:#0f766e;color:#fff}
+dialog{border:0;border-radius:22px;padding:22px;width:min(94vw,480px);max-height:92vh;overflow:auto;background:var(--card);color:var(--ink)}dialog::backdrop{background:#0008}dialog h2{margin:0 0 14px}
+label{display:block;font-size:14px;color:var(--mute);margin-bottom:12px}
+input:not([type=checkbox]),select,textarea{width:100%;font:16px system-ui;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);margin-top:4px;min-height:48px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}details{margin-bottom:12px}summary{padding:12px 0;color:var(--main);font-weight:600;cursor:pointer}
+#pick{height:240px;border-radius:12px;margin:10px 0;isolation:isolate}
+#show,#codeBox{text-align:center}#show .bigzh{font-size:clamp(38px,12vw,72px);font-weight:700;line-height:1.2;margin:20px 0}
+.bigcode{font:700 46px ui-monospace,monospace;letter-spacing:3px;margin:14px 0;color:var(--main);white-space:nowrap}
+#welcome{max-width:400px;margin:auto;padding:calc(9vh + env(safe-area-inset-top)) 24px 30px;text-align:center}#welcome img{width:76px;border-radius:20px}#welcome h1{font-size:30px;margin:16px 0 6px}
+#welcome form{margin-top:26px}#code{font:700 38px ui-monospace,monospace;text-align:center;letter-spacing:8px;padding:14px 0 14px 8px;height:76px;border-width:2px;background:var(--card)}#code:focus{outline:0;border-color:var(--main)}
+#msg{min-height:44px;margin:10px 0 0;color:var(--mute)}#msg.bad{color:var(--warn)}#startForm{text-align:left}
 </style>
 </head>
 <body>
-<header><h1 id="tripTitle"></h1><p id="summary"></p></header>
-<nav id="tabs" aria-label="Jump to section"></nav>
-<div id="mapwrap" hidden><div id="map" aria-label="Map of the day"></div><div id="legend"></div></div>
-<main id="main"></main>
-<button class="add primary" data-act="new">+ Add plan</button>
+<div id="welcome" hidden>
+ <img src="icon.png" alt=""><h1>Trip Plan</h1><div class="mute" style="font-size:16px">Type your 6-digit code to open your trip.</div>
+ <form id="codeForm"><input id="code" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="000000" aria-label="6-digit trip code"><p id="msg" role="status"></p><button class="primary wide" style="margin-top:0">Open my trip</button></form>
+ <button class="plain wide" data-act="start" id="startBtn">No code? Start a new trip</button>
+ <button class="plain wide" data-act="back" id="backBtn" hidden>Go back to my trip</button>
+ <form id="startForm" hidden><label>Trip name<input name="title" required maxlength="60"></label><div class="two"><label>First day<input name="from" type="date" required></label><label>Last day<input name="to" type="date" required></label></div><button class="primary wide">Create trip</button></form>
+</div>
+<div id="app" hidden>
+ <header><div><h1 id="tripTitle"></h1><div id="status" role="status"></div></div><button data-act="code" id="codeBtn">Share</button></header>
+ <div id="days"><nav id="tabs" aria-label="Days"></nav></div>
+ <div id="mapwrap" hidden><div id="map" aria-label="Map of the day"></div><div id="legend"></div></div>
+ <main id="main"></main>
+ <div id="bar"><button data-view="plan">Plan</button><button data-view="ideas">Ideas</button><button data-view="info">Info</button><button class="primary" data-act="new">+ Add</button></div>
+</div>
 
-<dialog id="edit"><form method="dialog" id="form">
-<h2 id="formTitle">Plan</h2>
-<label>Place or plan<input name="title" required maxlength="200"></label>
-<label>Chinese name or address (to show a driver)<input name="zh" maxlength="300"></label>
+<dialog id="edit"><form method="dialog" id="form"><h2 id="formTitle"></h2>
+<label>Where are you going?<input name="title" required maxlength="200"></label>
 <div class="two"><label>Day<select name="day"></select></label><label>Time<input name="time" type="time"></label></div>
 <label>Travel by<select name="mode"></select></label>
-<button type="button" data-act="pick" id="pickBtn" style="width:100%;margin-bottom:10px">Set place on map</button><div id="pick" hidden></div>
+<button type="button" data-act="pick" id="pickBtn" style="width:100%"></button><div id="pick" hidden></div>
+<details id="more"><summary>More details</summary>
+<label>Chinese name or address<input name="zh" maxlength="300"></label>
 <label>How to get there<textarea name="travel" rows="2"></textarea></label>
-<label>Cost in yuan (use the high end)<input name="cost" type="number" min="0" step="any" inputmode="decimal"></label>
-<label>Notes, booking numbers<textarea name="note" rows="3"></textarea></label>
-<div class="row"><button type="button" data-act="close">Cancel</button><button type="button" class="danger" data-act="delete" id="del">Delete</button><button class="primary" value="save">Save</button></div>
-</form></dialog>
-
-<dialog id="show"><div class="mute">请带我去这里 (Please take me here)</div><div class="big" id="showZh"></div><div id="showEn"></div>
-<div class="row"><button data-act="copy">Copy</button><button class="primary" data-act="close">Close</button></div></dialog>
-<input type="file" id="file" accept="application/json,.json" hidden>
+<label>Cost in yuan<input name="cost" type="number" min="0" step="any" inputmode="decimal"></label>
+<label>Notes<textarea name="note" rows="4"></textarea></label></details>
+<div class="row"><button type="button" class="plain" data-act="close">Cancel</button><button class="primary" value="save">Save</button></div>
+<button type="button" class="danger wide" data-act="delete" id="del">Delete this plan</button></form></dialog>
+<dialog id="show"><div class="mute">请带我去这里<br>Please take me here</div><div class="bigzh" id="showZh" lang="zh-CN"></div><div id="showEn"></div><button class="primary wide" data-act="close">Done</button></dialog>
+<dialog id="codeBox"><h2>Your trip code</h2><div class="bigcode" id="codeText"></div><div class="mute" id="codeHelp"></div><button class="primary wide" data-act="send" id="sendBtn">Send to someone</button><button class="wide" data-act="close">Done</button><button class="plain wide" data-act="other">Open a different code</button></dialog>
 
 <script src="leaflet.js"></script>
 <script src="seed.js"></script>
 <script>
-const KEY='trip-plan-v1',$=s=>document.querySelector(s);
+const KEY='trip-plan-v1',ACCESS='trip-access-v1',$=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const valid=d=>d&&Array.isArray(d.days)&&d.days.every(x=>x&&typeof x.id==='string')&&Array.isArray(d.items)&&d.items.every(x=>x&&typeof x.title==='string')&&Array.isArray(d.checks)&&d.checks.every(x=>x&&typeof x.text==='string')&&typeof d.info==='string';
-let data,editing=null;
-try{const d=JSON.parse(localStorage.getItem(KEY));if(valid(d))data=d}catch{}
-if(!data)data=structuredClone(SEED);
-data.items.forEach(i=>i.id=i.id||uid());
-function save(){try{localStorage.setItem(KEY,JSON.stringify(data))}catch{alert('Could not save on this phone. Use Backup now so you do not lose changes.')}}
-const t12=t=>{if(!t)return 'Any';const [h,m]=t.split(':');return `${h%12||12}:${m} ${h<12?'AM':'PM'}`};
+let data=null,access=null,editing=null,view='plan',current=null,nums={};
+try{const d=JSON.parse(localStorage.getItem(KEY));if(valid(d)&&(d.items.length||d.started))data=d}catch{}
+try{access=JSON.parse(localStorage.getItem(ACCESS))}catch{}
+if(!data)access=null;else data.items.forEach(i=>i.id=i.id||uid());
+
+// Edits are stamped per plan, so two phones can change different things and keep both.
+const strip=i=>{const {segs,segKey,u,...r}=i;return JSON.stringify(Object.entries(r).filter(e=>e[1]!==undefined).sort((a,b)=>a[0]<b[0]?-1:1))};
+let snap=null;
+function remember(){snap={items:new Map(data.items.map(i=>[i.id,strip(i)])),info:data.info,checks:JSON.stringify(data.checks)}}
+if(data)remember();
+function store(){try{localStorage.setItem(KEY,JSON.stringify(data))}catch{alert('This phone could not save the change. Free up some storage and try again.')}}
+function save(){const now=Date.now();data.del=data.del||{};
+ for(const i of data.items)if(snap.items.get(i.id)!==strip(i))i.u=now;
+ for(const id of snap.items.keys())if(!data.items.some(i=>i.id===id))data.del[id]=now;
+ if(snap.info!==data.info)data.infoU=now;if(snap.checks!==JSON.stringify(data.checks))data.checksU=now;
+ remember();store();later()}
+function merge(a,b){const del={...a.del};for(const [k,v] of Object.entries(b.del||{}))del[k]=Math.max(v,del[k]||0);
+ const m=new Map(a.items.map(i=>[i.id,i]));for(const i of b.items){const x=m.get(i.id);if(!x||(i.u||0)>(x.u||0)||((i.u||0)===(x.u||0)&&strip(i)>strip(x)))m.set(i.id,i)}
+ const info=(b.infoU||0)>(a.infoU||0)?b:a,checks=(b.checksU||0)>(a.checksU||0)?b:a;
+ return {...a,del,items:[...m.values()].filter(i=>!(del[i.id]>=(i.u||0))),info:info.info,infoU:info.infoU,checks:checks.checks,checksU:checks.checksU}}
+const canon=d=>JSON.stringify([d.items.map(i=>i.id+strip(i)).sort(),Object.entries(d.del||{}).sort(),d.info,d.checks]);
+
 const pipe=async(b,s)=>new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(s)).arrayBuffer());
 async function pack(d){const b=await pipe(new TextEncoder().encode(JSON.stringify(d)),new CompressionStream('deflate-raw'));let s='';b.forEach(x=>s+=String.fromCharCode(x));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
 async function unpack(t){const s=atob(t.replace(/-/g,'+').replace(/_/g,'/'));const d=JSON.parse(new TextDecoder().decode(await pipe(Uint8Array.from(s,c=>c.charCodeAt(0)),new DecompressionStream('deflate-raw'))));if(!valid(d))throw 0;return d}
-async function importPlan(text){const m=String(text).match(/#plan=([\w-]+)/);if(!m){alert('No trip plan found in that link.');return}
- try{const d=await unpack(m[1]);if(data.items.length&&!confirm('Replace the plan on this phone with the shared plan?'))return;data=d;data.items.forEach(i=>i.id=i.id||uid());save();render()}catch{alert('That plan link is incomplete or damaged. Ask for it again.')}}
+
+// The plan is encrypted on the phone. Only the code can find it and unlock it.
+const b64=b=>{let s='';new Uint8Array(b).forEach(x=>s+=String.fromCharCode(x));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const ub64=t=>Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+async function unlock(code){const te=new TextEncoder(),base=await crypto.subtle.importKey('raw',te.encode(code),'PBKDF2',false,['deriveBits']);
+ const bits=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:te.encode('trip-plan/v1'),iterations:1000000},base,512));
+ return {code,key:b64(bits.slice(0,32)),loc:'tp'+[...bits.slice(32,52)].map(x=>x.toString(16).padStart(2,'0')).join('')}}
+const aes=a=>crypto.subtle.importKey('raw',ub64(a.key),'AES-GCM',false,['encrypt','decrypt']);
+async function seal(a,d){const iv=crypto.getRandomValues(new Uint8Array(12)),c=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},await aes(a),new TextEncoder().encode(await pack(d))));const o=new Uint8Array(12+c.length);o.set(iv);o.set(c,12);return b64(o)}
+async function open_(a,t){const b=ub64(t);return unpack(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},await aes(a),b.slice(12))))}
+const req=async(u,o={})=>{const r=await fetch(u,{cache:'no-store',signal:AbortSignal.timeout(9000),...o});if(!r.ok)throw Error(r.status);return r.text()};
+// Two stores, so one being down or blocked does not lock you out.
+const STORES=[
+ {get:l=>req(`https://textdb.online/${l}?t=${Date.now()}`),put:async(l,v)=>{const r=JSON.parse(await req('https://api.textdb.online/update/',{method:'POST',body:new URLSearchParams({key:l,value:v})}));if(r.status!==1)throw Error('store')}},
+ {get:l=>req(`https://textdb.dev/api/data/${l}?t=${Date.now()}`),put:(l,v)=>req(`https://textdb.dev/api/data/${l}`,{method:'POST',headers:{'Content-Type':'text/plain'},body:v})}];
+async function pull(a){return Promise.all(STORES.map(async s=>{let t;try{t=(await s.get(a.loc)).trim()}catch{return {s,ok:false}}if(!t)return {s,ok:true};try{return {s,ok:true,d:await open_(a,t)}}catch{return {s,ok:true,bad:true}}}))}
+async function push(a,d,list){const v=await seal(a,d);return (await Promise.all(list.map(s=>s.put(a.loc,v).then(()=>true,()=>false)))).some(Boolean)}
+let timer,busy=false,again=false;
+const later=()=>{clearTimeout(timer);if(access){status('Saving...');timer=setTimeout(sync,900)}};
+function status(t){$('#status').textContent=t}
+async function sync(){if(!access||!data)return;if(busy){again=true;return}busy=true;const a=access;
+ try{const got=await pull(a);if(a!==access)return;const up=got.filter(g=>g.ok);if(!up.length){status('Offline. Saved on this phone');return}
+  const before=canon(data);let m=data;for(const g of up)if(g.d)m=merge(m,g.d);
+  if(canon(m)!==before){data=m;remember();store();if(document.activeElement?.id!=='info')render()}
+  const want=canon(data),need=up.filter(g=>!g.d||canon(g.d)!==want).map(g=>g.s);
+  const fine=up.length>need.length;const sent=!need.length||await push(a,data,need);status(sent||fine&&canon(data)===before?'Saved and synced':'Saved on this phone. Will sync later')
+ }catch{status('Saved on this phone. Will sync later')}finally{busy=false;if(again){again=false;later()}}}
+function setAccess(a){access=a;localStorage.setItem(ACCESS,JSON.stringify(a))}
+async function join(code){const m=$('#msg');m.className='';if(!/^\d{6}$/.test(code)){m.className='bad';m.textContent='The code is 6 numbers.';return}
+ m.textContent='Opening your trip...';$('#codeForm button').disabled=true;
+ try{const a=await unlock(code),got=await pull(a),found=got.filter(g=>g.d);
+  if(!found.length){m.className='bad';m.textContent=got.some(g=>g.ok)?'No trip found for that code. Check the numbers and try again.':'Could not connect. Check your internet and try again.';return}
+  data=found.map(g=>g.d).reduce(merge);current=null;view='plan';setAccess(a);remember();store();m.textContent='';screen()
+ }catch{m.className='bad';m.textContent='Something went wrong. Please try again.'}finally{$('#codeForm button').disabled=false}}
+async function makeCode(){for(let n=0;n<5;n++){const code=String(100000+crypto.getRandomValues(new Uint32Array(1))[0]%900000),a=await unlock(code),got=await pull(a);
+  if(!got.some(g=>g.ok))throw Error('offline');if(got.some(g=>g.d||g.bad))continue;if(!await push(a,data,got.filter(g=>g.ok).map(g=>g.s)))throw Error('offline');setAccess(a);status('Saved and synced');return}throw Error('busy')}
+async function openCode(){$('#codeBox').showModal();$('#sendBtn').hidden=!access;
+ if(!access){$('#codeText').textContent='······';$('#codeHelp').textContent='Making your code...';try{await makeCode()}catch{$('#codeHelp').textContent='Could not connect. Check your internet and try again.';return}}
+ $('#codeText').textContent=access.code.slice(0,3)+' '+access.code.slice(3);$('#codeHelp').textContent='Type this on any phone to open this trip. Changes show up on both phones. Anyone with the code can see and edit it.';$('#sendBtn').hidden=false}
+
+const t12=t=>{if(!t)return 'Any time';const [h,m]=t.split(':');return `${h%12||12}:${m} ${h<12?'AM':'PM'}`};
 const MODES={car:['Didi / taxi','#2563eb'],metro:['Metro','#a21caf'],walk:['Walk','#15803d'],bus:['Bus','#c2410c'],train:['Train','#475569']};
 const mode=m=>MODES[m]||MODES.car;
 const located=i=>i&&Number.isFinite(i.lat)&&Number.isFinite(i.lng);
@@ -111,6 +176,7 @@ const legKey=(a,b)=>[a.lat,a.lng,b.lat,b.lng,b.mode||'car'].join();
 function decode(s){let n=0,la=0,lo=0;const out=[],next=()=>{let r=0,h=0,b;do{b=s.charCodeAt(n++)-63;r|=(b&31)<<h;h+=5}while(b>=32);return r&1?~(r>>1):r>>1};while(n<s.length){la+=next();lo+=next();out.push([la/1e5,lo/1e5])}return out}
 function dayLegs(day){let prev=located(data.base)?data.base:null;const out=[];for(const i of items(day)){if(!located(i))continue;if(prev&&!same(prev,i))out.push({from:prev,to:i});prev=i}return out}
 function numbers(day){let n=0;const o={};for(const i of items(day))if(located(i))o[i.id]=isHome(i)?'H':++n;return o}
+
 let map,layer,picker,pickMark,picked=null,selected=null;const asked=new Set();
 const tiles=()=>L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,crossOrigin:true,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'});
 const pin=(txt,cls,size=30)=>L.divIcon({className:'pin '+cls,html:String(txt),iconSize:[size,size]});
@@ -118,9 +184,9 @@ async function findRoad(leg){const k=legKey(leg.from,leg.to);if(asked.has(k)||(l
  try{const r=await(await fetch(`https://router.project-osrm.org/route/v1/driving/${leg.from.lng},${leg.from.lat};${leg.to.lng},${leg.to.lat}?overview=simplified&geometries=polyline`)).json();
   if(r.routes?.[0]&&k===legKey(leg.from,leg.to)){leg.to.segs=[{mode:'car',path:r.routes[0].geometry}];leg.to.segKey=k;save();drawMap(false)}}catch{asked.delete(k)}}
 function drawMap(fit=true){
- const day=data.days.find(d=>d.id===current),pts=day?items(day.id).filter(located):[];
+ const day=view==='plan'&&data.days.find(d=>d.id===current),pts=day?items(day.id).filter(located):[];
  $('#mapwrap').hidden=!pts.length;if(!pts.length)return;
- if(!map){map=L.map('map',{zoomControl:false});L.control.zoom({position:'topright'}).addTo(map);tiles().addTo(map);layer=L.featureGroup().addTo(map)}
+ if(!map){map=L.map('map',{zoomControl:false});map.attributionControl.setPrefix(false);tiles().addTo(map);layer=L.featureGroup().addTo(map)}
  map.invalidateSize();layer.clearLayers();const used=new Set(),nums=numbers(day.id),legs=dayLegs(day.id);let focus=null;
  for(const g of legs){const known=g.to.segKey===legKey(g.from,g.to)&&Array.isArray(g.to.segs),segs=known?g.to.segs:[{mode:g.to.mode||'car',straight:true}];if(!known)findRoad(g);
   const dim=selected&&selected!==g.to.id,grp=L.featureGroup();
@@ -130,61 +196,66 @@ function drawMap(fit=true){
   grp.on('click',()=>select(g.to.id,true));grp.addTo(layer);if(selected===g.to.id)focus=grp}
  if(legs.length&&located(data.base))L.marker([data.base.lat,data.base.lng],{icon:pin('H','home')}).bindTooltip(esc(data.base.title)).addTo(layer);
  for(const i of pts){if(isHome(i)&&legs.length)continue;L.marker([i.lat,i.lng],{icon:pin(nums[i.id],(isHome(i)?'home':'')+(selected===i.id?' sel':''),selected===i.id?36:30),title:i.title,zIndexOffset:selected===i.id?900:500}).on('click',()=>select(i.id,true)).addTo(layer)}
- $('#legend').innerHTML=[...used].map(m=>`<span><i style="background:${mode(m)[1]}"></i>${esc(mode(m)[0])}</span>`).join('')+`${selected?'<button data-act="allroute">Whole day</button>':''}<button data-act="big" ${selected?'style="margin-left:0"':''}>${$('#mapwrap').classList.contains('big')?'Smaller':'Bigger'}</button>`;
+ $('#legend').innerHTML=[...used].map(m=>`<span><i style="background:${mode(m)[1]}"></i>${esc(mode(m)[0])}</span>`).join('')+`${selected?'<button data-act="allroute">Whole day</button>':''}<button data-act="big">${$('#mapwrap').classList.contains('big')?'Smaller map':'Bigger map'}</button>`;
  if(fit){const b=(focus||layer).getBounds();if(b.isValid())map.fitBounds(b,{padding:[34,34],maxZoom:15})}
 }
-function select(id,scroll){selected=id;document.querySelectorAll('article').forEach(a=>a.classList.toggle('sel',a.dataset.card===id));drawMap();if(scroll){const c=document.querySelector('article.sel');if(c)scrollTo({top:c.getBoundingClientRect().top+scrollY-$('#mapwrap').offsetHeight-90,behavior:'smooth'})}}
+
+function select(id,toCard){selected=id;document.querySelectorAll('article').forEach(a=>a.classList.toggle('sel',a.dataset.card===id));drawMap();if(toCard)document.querySelector('article.sel')?.scrollIntoView({block:'center',behavior:'smooth'});else scrollTo({top:0,behavior:'smooth'})}
 function showPicked(){$('#pickBtn').textContent=picked?'Place is on the map. Tap to change':'Set place on map'}
 function openPick(){const el=$('#pick');el.hidden=false;if(!picker){picker=L.map(el);tiles().addTo(picker);picker.on('click',e=>{picked={lat:+e.latlng.lat.toFixed(5),lng:+e.latlng.lng.toFixed(5)};mark()})}picker.invalidateSize();const c=picked||(located(data.base)?data.base:{lat:25.04,lng:102.71});picker.setView([c.lat,c.lng],picked?15:12);mark()}
 function mark(){pickMark?.remove();if(picked)pickMark=L.marker([picked.lat,picked.lng],{icon:pin('','sel',24)}).addTo(picker);showPicked()}
 const go=(i)=>{if(!located(i))return amap(i);const l=dayLegs(i.day).find(g=>g.to===i);return l?`https://uri.amap.com/navigation?from=${l.from.lng},${l.from.lat},${encodeURIComponent(l.from.zh||l.from.title)}&to=${i.lng},${i.lat},${encodeURIComponent(i.zh||i.title)}&mode=${{metro:'bus',bus:'bus',train:'bus',walk:'walk'}[i.mode]||'car'}&coordinate=wgs84&callnative=1`:amap(i)};
-const amap=i=>'https://uri.amap.com/search?keyword='+encodeURIComponent(i.zh||i.title)+'&city=530100&callnative=1';
+
+const amap=i=>'https://uri.amap.com/search?keyword='+encodeURIComponent(i.zh||i.title)+(data.city?'&city='+data.city:'')+'&callnative=1';
 const items=day=>data.items.filter(i=>i.day===day).sort((a,b)=>(a.time||'99').localeCompare(b.time||'99'));
 const sum=l=>l.reduce((n,i)=>n+(Number(i.cost)||0),0);
-function card(i){const n=nums[i.id];return `<article data-card="${esc(i.id)}" class="card ${i.done?'done':''} ${selected===i.id?'sel':''}"><div class="top">${n?`<div class="num ${n==='H'?'home':''}">${n}</div>`:''}<input type="checkbox" data-done="${esc(i.id)}" ${i.done?'checked':''} aria-label="Done: ${esc(i.title)}"><div class="time">${esc(t12(i.time))}</div><div class="grow"><div class="title">${esc(i.title)}</div>${i.zh?`<div class="zh" lang="zh-CN">${esc(i.zh)}</div>`:''}</div>${Number(i.cost)?`<div class="mute">¥${esc(i.cost)}</div>`:''}</div>${i.travel?`<div class="travel" style="--leg:${mode(i.mode)[1]}"><b>${esc(mode(i.mode)[0])}:</b> ${esc(i.travel)}</div>`:''}${i.note?`<div class="note">${esc(i.note)}</div>`:''}<div class="row">${i.zh?`<button data-act="show" data-id="${esc(i.id)}">Show driver</button>`:''}${n?`<button data-act="focus" data-id="${esc(i.id)}">Route</button>`:''}<a class="btn" href="${esc(go(i))}" target="_blank" rel="noopener">Amap</a><button data-act="edit" data-id="${esc(i.id)}">Edit</button></div></article>`}
-let nums={};
+function card(i){const n=nums[i.id],m=mode(i.mode);return `${i.travel?`<div class="leg" style="--leg:${m[1]}"><b>${esc(m[0])}</b><span>${esc(i.travel)}</span></div>`:''}<article data-card="${esc(i.id)}" class="card ${i.done?'done':''} ${selected===i.id?'sel':''}"><div class="top">${n?`<button class="num ${n==='H'?'home':''}" data-act="focus" data-id="${esc(i.id)}" aria-label="Show ${esc(i.title)} on the map">${n}</button>`:''}<div class="grow"><div class="time">${esc(t12(i.time))}${Number(i.cost)?`<span class="mute"> · up to ¥${esc(i.cost)}</span>`:''}</div><div class="title">${esc(i.title)}</div>${i.zh?`<div class="zh" lang="zh-CN">${esc(i.zh)}</div>`:''}</div><button class="edit" data-act="edit" data-id="${esc(i.id)}" aria-label="Edit ${esc(i.title)}">Edit</button></div>${i.note?`<div class="note">${esc(i.note)}</div>`:''}<div class="row"><a class="btn" href="${esc(go(i))}" target="_blank" rel="noopener">Directions</a>${i.zh?`<button data-act="show" data-id="${esc(i.id)}">Show driver</button>`:''}</div>${i.day!=='ideas'?`<label class="donebox"><input type="checkbox" data-done="${esc(i.id)}" ${i.done?'checked':''}>Done</label>`:''}</article>`}
 function render(){
- if(!current||!(['ideas','info'].includes(current)||data.days.some(d=>d.id===current))){const t=new Date(),k=(t.getMonth()+1)+'/'+t.getDate();current=(data.days.find(d=>d.date===k)||data.days.find(d=>dayLegs(d.id).length)||data.days[0])?.id}
- nums=numbers(current);
- $('#tripTitle').textContent=data.title||'Trip Plan';
- const planned=data.items.filter(i=>i.day!=='ideas');
- $('#summary').textContent=`${planned.filter(i=>i.done).length} of ${planned.length} done, budget up to ¥${sum(planned)}`;
- $('#tabs').innerHTML=data.days.map(d=>`<button data-go="${esc(d.id)}"><b>${esc(d.label)}</b>${esc(d.date)}</button>`).join('')+'<button data-go="ideas"><b>Ideas</b>saved</button><button data-go="info"><b>Info</b>and list</button>';
- $('#main').innerHTML=(data.days.filter(d=>d.id===current).map(d=>{const l=items(d.id);return `<section id="s-${esc(d.id)}"><h2>${esc(d.label)} ${esc(d.date)}<small>${esc(d.theme)}${sum(l)?', ¥'+sum(l):''}</small></h2>${l.map(card).join('')||'<p class="mute">Nothing planned yet.</p>'}</section>`}).join(''))
- +(current==='ideas'?`<section id="s-ideas"><h2>Ideas<small>not scheduled</small></h2>${items('ideas').map(card).join('')||'<p class="mute">No saved ideas.</p>'}</section>`:'')+(current==='info'?`<section id="s-info"><h2>Key info</h2><div class="card"><label>Flights, hotel, contacts<textarea id="info" rows="8">${esc(data.info)}</textarea></label></div>
- <h2>Checklist</h2><div class="card">${data.checks.map((c,n)=>`<div class="check"><input type="checkbox" data-check="${n}" ${c.done?'checked':''} aria-label="${esc(c.text)}"><span>${esc(c.text)}</span><button data-act="uncheck" data-id="${n}" aria-label="Remove ${esc(c.text)}">×</button></div>`).join('')}<div class="row"><button data-act="addcheck">Add checklist item</button></div></div>
- <h2>Share</h2><div class="card"><p class="mute">Send the plan to another phone. Changes do not sync by themselves, so share again after editing.</p><div class="row"><button class="primary" data-act="share">Share plan</button><button data-act="paste">Paste plan link</button></div></div>
- <h2>Backup</h2><div class="card"><p class="mute">Your plan is saved only on this phone. Back it up after big changes.</p><div class="row"><button data-act="backup">Backup</button><button data-act="restore">Restore</button></div></div></section>`:'');
- document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.go===current));
- drawMap();
-}
-function openEdit(i){editing=i||null;const f=$('#form').elements;$('#formTitle').textContent=i?'Edit plan':'Add plan';$('#del').hidden=!i;
- f.day.innerHTML=data.days.map(d=>`<option value="${esc(d.id)}">${esc(d.label)} ${esc(d.date)}</option>`).join('')+'<option value="ideas">Ideas</option>';
- for(const k of ['title','zh','time','travel','cost','note'])f[k].value=i?.[k]??'';f.day.value=i?.day||(current==='info'?data.days[0].id:current);
+ if(!data.days.some(d=>d.id===current)){const t=new Date(),k=(t.getMonth()+1)+'/'+t.getDate();current=(data.days.find(d=>d.date===k&&items(d.id).length)||data.days.find(d=>dayLegs(d.id).length)||data.days[0])?.id}
+ nums=view==='plan'?numbers(current):{};$('#tripTitle').textContent=data.title||'My trip';$('#days').hidden=view!=='plan';
+ $('#tabs').innerHTML=data.days.map(d=>`<button data-go="${esc(d.id)}" class="${d.id===current?'on':''}">${esc(d.label)}<b>${esc(String(d.date).split('/').pop())}</b></button>`).join('');
+ document.querySelectorAll('#bar [data-view]').forEach(b=>b.classList.toggle('on',b.dataset.view===view));
+ const d=data.days.find(x=>x.id===current),l=d?items(d.id):[],none=t=>`<div class="card mute">${t}</div>`;
+ $('#main').innerHTML=view==='plan'?`<h2>${esc(d.theme||d.label+' '+d.date)}<small>${esc(d.label)} ${esc(d.date)}${sum(l)?` · up to ¥${sum(l)}`:''}</small></h2>${l.map(card).join('')||none('Nothing planned yet. Tap + Add to plan something.')}`
+ :view==='ideas'?`<h2>Ideas<small>Places you might go. Tap Edit to put one on a day.</small></h2>${items('ideas').map(card).join('')||none('No ideas saved yet.')}`
+ :`<h2>Flights, hotel and contacts</h2><div class="card"><textarea id="info" rows="9" aria-label="Flights, hotel and contacts" style="margin:0">${esc(data.info)}</textarea></div><h2>Before you go</h2><div class="card">${data.checks.map((c,n)=>`<div class="check"><input type="checkbox" id="c${n}" data-check="${n}" ${c.done?'checked':''}><span><label for="c${n}" style="margin:0;font-size:16px;color:inherit">${esc(c.text)}</label></span><button data-act="uncheck" data-id="${n}" aria-label="Remove ${esc(c.text)}">×</button></div>`).join('')}<button class="wide" data-act="addcheck">Add to list</button></div>`;
+ drawMap()}
+function screen(welcome=!data){$('#welcome').hidden=!welcome;$('#app').hidden=welcome;$('#backBtn').hidden=!data;$('#startForm').hidden=true;$('#startBtn').hidden=!!data;if(!welcome){status(access?'Checking for changes...':'Saved on this phone');render();sync()}}
+function openEdit(i){editing=i?.id||null;const f=$('#form').elements;$('#formTitle').textContent=i?'Edit plan':'Add a plan';$('#del').hidden=!i;$('#more').open=!!i;
+ f.day.innerHTML=data.days.map(d=>`<option value="${esc(d.id)}">${esc(d.label)} ${esc(d.date)}</option>`).join('')+'<option value="ideas">Ideas (no day yet)</option>';
+ for(const k of ['title','zh','time','travel','cost','note'])f[k].value=i?.[k]??'';f.day.value=i?.day||(view==='ideas'?'ideas':current);
  f.mode.innerHTML=Object.entries(MODES).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('');f.mode.value=MODES[i?.mode]?i.mode:'car';picked=located(i)?{lat:i.lat,lng:i.lng}:null;$('#pick').hidden=true;showPicked();$('#edit').showModal()}
-let current=null;
-document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.go){current=b.dataset.go;selected=null;render();scrollTo(0,0);document.querySelector('#tabs .on').scrollIntoView({block:'nearest',inline:'center'});return}
- const a=b.dataset.act,i=data.items.find(x=>x.id===b.dataset.id);
+document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.go){current=b.dataset.go;selected=null;render();scrollTo(0,0);return}
+ if(b.dataset.view){view=b.dataset.view;selected=null;render();scrollTo(0,0);return}
+ const a=b.dataset.act,i=data?.items.find(x=>x.id===b.dataset.id);
  if(a==='focus')select(i.id);if(a==='allroute')select(null);if(a==='pick')openPick();if(a==='big'){$('#mapwrap').classList.toggle('big');drawMap()}
  if(a==='new')openEdit();if(a==='edit')openEdit(i);if(a==='close')b.closest('dialog').close('cancel');
  if(a==='show'){$('#showZh').textContent=i.zh;$('#showEn').textContent=i.title;$('#show').showModal()}
- if(a==='copy'){try{await navigator.clipboard.writeText($('#showZh').textContent);b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1200)}catch{alert('Press and hold the text to copy it.')}}
- if(a==='delete'&&confirm('Delete this plan?')){data.items=data.items.filter(x=>x!==editing);save();$('#edit').close('cancel');render()}
- if(a==='addcheck'){const t=prompt('Checklist item');if(t?.trim()){data.checks.push({text:t.trim(),done:false});save();render()}}
+ if(a==='code')openCode();
+ if(a==='send'){const url=location.href.split(/[?#]/)[0]+'#'+access.code,text=`Our trip plan. Code: ${access.code}`;try{if(navigator.share)await navigator.share({title:data.title,text,url});else{await navigator.clipboard.writeText(text+' '+url);b.textContent='Copied. Paste it in a message'}}catch(x){if(x.name!=='AbortError')$('#codeHelp').textContent='Open '+url.split('#')[0]+' and type the code above.'}}
+ if(a==='other'){$('#codeBox').close();$('#code').value='';$('#msg').textContent='';screen(true)}
+ if(a==='back')screen(false);if(a==='start'){$('#startForm').hidden=false;b.hidden=true}
+ if(a==='delete'&&confirm('Delete this plan?')){data.items=data.items.filter(x=>x.id!==editing);save();$('#edit').close('cancel');render()}
+ if(a==='addcheck'){const t=prompt('What do you need to remember?');if(t?.trim()){data.checks.push({text:t.trim(),done:false});save();render()}}
  if(a==='uncheck'){data.checks.splice(+b.dataset.id,1);save();render()}
- if(a==='backup'){const u=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'})),l=document.createElement('a');l.href=u;l.download='trip-plan-backup.json';l.click();setTimeout(()=>URL.revokeObjectURL(u),5000)}
- if(a==='share'){const url=location.href.split(/[?#]/)[0]+'#plan='+await pack(data);try{if(navigator.share)await navigator.share({title:data.title,url});else{await navigator.clipboard.writeText(url);alert('Plan link copied.')}}catch(x){if(x.name!=='AbortError')prompt('Copy this link',url)}}
- if(a==='paste'){const t=prompt('Paste the plan link you were sent');if(t)importPlan(t)}
- if(a==='restore')$('#file').click();
 });
+const okReplace=()=>!data||access||confirm('Your current trip has no code yet and will be replaced on this phone. Continue?');
+$('#code').addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,6);if(e.target.value.length===6)$('#codeForm').requestSubmit()});
+$('#codeForm').addEventListener('submit',e=>{e.preventDefault();if(!$('#codeForm button').disabled&&okReplace())join($('#code').value.replace(/\D/g,''))});
+$('#startForm').addEventListener('submit',e=>{e.preventDefault();const v=Object.fromEntries(new FormData(e.target)),a=new Date(v.from+'T12:00'),z=new Date(v.to+'T12:00'),n=Math.round((z-a)/864e5)+1;if(!(n>=1&&n<=14)){alert('Choose a trip from 1 to 14 days long.');return}
+ data={...structuredClone(SEED),title:v.title.trim()||'My trip',started:true,days:Array.from({length:n},(_,k)=>{const d=new Date(a);d.setDate(d.getDate()+k);return {id:'d'+k,label:d.toLocaleDateString('en-US',{weekday:'short'}),date:(d.getMonth()+1)+'/'+d.getDate(),theme:''}})};current=data.days[0].id;remember();store();screen()});
 $('#form').addEventListener('submit',e=>{if(e.submitter?.value!=='save')return;const v=Object.fromEntries(new FormData(e.target));v.title=v.title.trim();if(!v.title){e.preventDefault();return}
- v.cost=v.cost===''?'':Number(v.cost);v.lat=picked?.lat;v.lng=picked?.lng;current=v.day;selected=null;if(editing)Object.assign(editing,v);else data.items.push({id:uid(),done:false,...v});save();render()});
+ v.cost=v.cost===''?'':Number(v.cost);v.lat=picked?.lat;v.lng=picked?.lng;if(v.day==='ideas')view='ideas';else{view='plan';current=v.day}selected=null;
+ const old=data.items.find(i=>i.id===editing);if(old)Object.assign(old,v);else data.items.push({id:editing||uid(),done:false,...v});save();render()});
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset.done){data.items.find(i=>i.id===t.dataset.done).done=t.checked;save();render()}if(t.dataset.check){data.checks[+t.dataset.check].done=t.checked;save()}});
 document.addEventListener('input',e=>{if(e.target.id==='info'){data.info=e.target.value;save()}});
-$('#file').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const d=JSON.parse(await f.text());if(!valid(d))throw 0;if(confirm('Replace the plan on this phone with this backup?')){data=d;data.items.forEach(i=>i.id=i.id||uid());save();render()}}catch{alert('That file is not a valid trip backup.')}});
-render();
-async function fromHash(){if(location.hash.startsWith('#plan=')){const h=location.hash;history.replaceState(null,'',location.pathname);await importPlan(h)}}
+screen();
+async function fromHash(){const h=location.hash;if(!h)return;history.replaceState(null,'',location.pathname);
+ const c=h.match(/^#(\d{6})$/);if(c){if(access?.code===c[1]||!okReplace())return;screen(true);$('#code').value=c[1];return join(c[1])}
+ const p=h.match(/^#plan=([\w-]+)/);if(p)try{const d=await unpack(p[1]);if(data&&!confirm('Replace the trip on this phone with the shared one?'))return;data=d;data.items.forEach(i=>i.id=i.id||uid());access=null;localStorage.removeItem(ACCESS);current=null;remember();store();screen()}catch{alert('That link is incomplete. Ask for the 6-digit code instead.')}}
 addEventListener('hashchange',fromHash);fromHash();
+addEventListener('online',sync);document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});setInterval(()=>{if(!document.hidden)sync()},60000);
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js');
 navigator.storage?.persist?.();
 </script>
