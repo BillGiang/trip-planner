@@ -1,16 +1,21 @@
-const CACHE = 'trip-plan-v10';
+const CACHE = 'trip-plan-v11';
 const FILES = ['./', 'index.html', 'seed.js', 'icons.js', 'places.js', 'art.js', 'photos.js', 'manifest.webmanifest', 'icon.png', 'leaflet.js', 'leaflet.css'];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => Promise.all(FILES.map(async f => {
+    // Skip every saved copy, or an update can store the old page again.
+    const r = await fetch(f + '?v=' + CACHE, { cache: 'reload' });
+    if (!r.ok) throw Error(f);
+    await c.put(f, r);
+  }))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
   let updated = false;
   e.waitUntil(caches.keys()
-    .then(keys => { updated = keys.some(k => k.startsWith('trip-plan-') && k !== CACHE); return keys; })
+    .then(keys => { updated = keys.some(k => /^trip-plan-v([1-9]|10)$/.test(k)); return keys; })
     .then(keys => Promise.all(keys.filter(k => k.startsWith('trip-plan-') && k !== CACHE).map(k => caches.delete(k))))
     .then(() => self.clients.claim())
-    // After an update, refresh open pages so nobody is left on the old version.
+    // Pages from v10 and older cannot refresh themselves. Newer ones do.
     .then(() => updated && self.clients.matchAll({ type: 'window' }).then(l => l.forEach(c => c.navigate(c.url).catch(() => {})))));
 });
 // Cache first, so the app opens instantly even on slow or blocked networks.
